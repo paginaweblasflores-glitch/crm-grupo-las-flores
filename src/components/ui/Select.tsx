@@ -36,6 +36,8 @@ interface SelectProps<T extends string | number> {
   ariaLabel?: string;
   id?: string;
   disabled?: boolean;
+  // Lo que se lee en la lista si no hay ninguna opción (ej. todavía cargando).
+  mensajeVacio?: string;
 }
 
 const ESTILO_DISPARADOR: Record<Tamano, string> = {
@@ -48,6 +50,7 @@ const ALTO_MAXIMO_LISTA = 264; // px — coincide con max-h-[264px]
 
 export function Select<T extends string | number>({
   value, onChange, opciones, placeholder = "Selecciona…", tamano = "md", className, ariaLabel, id, disabled,
+  mensajeVacio = "No hay opciones",
 }: SelectProps<T>) {
   const idBase = useId();
   const idLista = `${idBase}-lista`;
@@ -66,7 +69,7 @@ export function Select<T extends string | number>({
     if (!r) return;
     const abajo = window.innerHeight - r.bottom;
     const arriba = r.top;
-    const necesita = Math.min(ALTO_MAXIMO_LISTA, opciones.length * 38 + 12);
+    const necesita = Math.min(ALTO_MAXIMO_LISTA, Math.max(1, opciones.length) * 38 + 12);
     const haciaArriba = abajo < necesita + 8 && arriba > abajo;
     setPosicion(
       haciaArriba
@@ -206,6 +209,11 @@ export function Select<T extends string | number>({
           style={{ position: "fixed", left: posicion.left, minWidth: posicion.width, top: posicion.top, bottom: posicion.bottom }}
           className="z-[100] max-h-[264px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-xl border border-[var(--color-gris-claro)]/40 bg-white p-1.5 shadow-xl animate-fade-in"
         >
+          {opciones.length === 0 && (
+            <li role="option" aria-disabled aria-selected={false} className={clsx("px-3 py-2 text-[var(--color-gris-medio)]", tamano === "sm" ? "text-xs" : "text-sm")}>
+              {mensajeVacio}
+            </li>
+          )}
           {opciones.map((o, i) => {
             const esElegida = i === indiceElegido;
             return (

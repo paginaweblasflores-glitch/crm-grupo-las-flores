@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/app-context";
+import { useData } from "@/lib/data-context";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { Select } from "@/components/ui/Select";
 
@@ -17,6 +18,10 @@ const ORDEN_NEGOCIO: Record<string, number> = { "las-flores": 0, umaru: 1, mamin
 
 export default function LoginPage() {
   const { iniciarSesion, usuarios } = useApp();
+  // La lista de usuarios llega con la carga general de datos (varios
+  // segundos con miles de clientes) — hasta entonces el desplegable se
+  // muestra como "Cargando usuarios…" y desactivado, no como lista vacía.
+  const { listo: datosListos, error: errorDatos } = useData();
   const router = useRouter();
   const usuariosOrdenados = [...usuarios].sort((a, b) => {
     const rol = (ORDEN_ROL[a.rolTipo] ?? 99) - (ORDEN_ROL[b.rolTipo] ?? 99);
@@ -85,10 +90,17 @@ export default function LoginPage() {
               tamano="lg"
               value={usuario}
               onChange={alSeleccionarUsuario}
-              placeholder="Selecciona tu usuario..."
+              placeholder={datosListos ? "Selecciona tu usuario..." : "Cargando usuarios…"}
+              disabled={!datosListos}
               ariaLabel="Usuario"
+              mensajeVacio="No se encontraron usuarios"
               opciones={usuariosOrdenados.map((u) => ({ value: u.usuario, label: u.nombre }))}
             />
+            {errorDatos && (
+              <p className="text-[11px] text-[var(--color-rojo)] mt-1.5 font-medium">
+                No se pudo cargar la lista de usuarios. Revisa tu conexión y recarga la página.
+              </p>
+            )}
           </div>
 
           {/* Campo Contraseña */}
