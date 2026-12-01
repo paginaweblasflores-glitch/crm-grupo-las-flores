@@ -42,6 +42,7 @@ export type ModuloId =
   | "mensajeria"
   | "usuarios"
   | "diasFestivos"
+  | "reportes"
   | "configuracion";
 
 export const PERMISOS: Record<RolTipo, Record<ModuloId, NivelAcceso>> = {
@@ -54,6 +55,7 @@ export const PERMISOS: Record<RolTipo, Record<ModuloId, NivelAcceso>> = {
     mensajeria: "no",
     usuarios: "no",
     diasFestivos: "no",
+    reportes: "no",
     configuracion: "no",
   },
   gerencial: {
@@ -65,6 +67,7 @@ export const PERMISOS: Record<RolTipo, Record<ModuloId, NivelAcceso>> = {
     mensajeria: "completo",
     usuarios: "completo",
     diasFestivos: "completo",
+    reportes: "completo", // cualquier negocio o los 3 juntos, con desglose por asesor
     configuracion: "completo",
   },
   ventas: {
@@ -76,6 +79,7 @@ export const PERMISOS: Record<RolTipo, Record<ModuloId, NivelAcceso>> = {
     mensajeria: "completo",
     usuarios: "no",
     diasFestivos: "resumen",
+    reportes: "completo", // solo su negocio, con lo que registró él/ella
     configuracion: "resumen", // solo la región de Cumpleaños de su negocio
   },
   // Administración: entre Gerencial y Ventas — pero de alcance MUY angosto,
@@ -95,6 +99,7 @@ export const PERMISOS: Record<RolTipo, Record<ModuloId, NivelAcceso>> = {
     mensajeria: "no",
     usuarios: "no",
     diasFestivos: "no",
+    reportes: "no",
     configuracion: "no",
   },
 };

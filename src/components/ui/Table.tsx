@@ -5,10 +5,12 @@ import { ReactNode } from "react";
 // costados de la tarjeta y la última columna quedaba encima del borde). Si
 // la tabla es más ancha que la tarjeta, se desplaza hacia el lado DENTRO de
 // ella.
-export function Table({ children }: { children: ReactNode }) {
+// `compacta`: tablas chicas de 2-3 columnas (ej. en una tarjeta a media
+// pantalla) — sin el ancho mínimo de 640px que necesitan las tablas grandes.
+export function Table({ children, compacta = false }: { children: ReactNode; compacta?: boolean }) {
   return (
     <div className="overflow-x-auto px-2 pb-1">
-      <table className="w-full text-sm border-collapse min-w-[640px]">{children}</table>
+      <table className={`w-full text-sm border-collapse ${compacta ? "" : "min-w-[640px]"}`}>{children}</table>
     </div>
   );
 }

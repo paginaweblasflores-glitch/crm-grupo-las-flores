@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Users, Gift, Megaphone,
-  MessageCircle, UserCog, Sparkles, PartyPopper, Settings, HeartHandshake,
+  MessageCircle, UserCog, Sparkles, PartyPopper, Settings, HeartHandshake, BarChart3,
 } from "lucide-react";
 import { ModuloId } from "@/lib/permissions";
 
@@ -45,6 +45,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/mensajeria", label: "Mensajería", modulo: "mensajeria", icon: MessageCircle, grupo: "Fidelización" },
   { href: "/campanas", label: "Campañas", modulo: "campanas", icon: Megaphone, grupo: "Fidelización" },
   { href: "/dias-festivos", label: "Días Festivos", modulo: "diasFestivos", icon: PartyPopper, grupo: "Fidelización" },
+  { href: "/reportes", label: "Reportes", modulo: "reportes", icon: BarChart3, disponibleEnTodas: true },
   { href: "/estrategias", label: "Estrategias", modulo: "estrategias", icon: Sparkles },
   { href: "/usuarios", label: "Usuarios", modulo: "usuarios", icon: UserCog },
   { href: "/configuracion", label: "Configuración", modulo: "configuracion", icon: Settings, disponibleEnTodas: true },
