@@ -1,8 +1,13 @@
 import { ReactNode } from "react";
 
+// Todas las tablas viven en tarjetas sin padding (Card padding="p-0 ...") —
+// el contenedor NO se estira con margen negativo (eso las sacaba por los
+// costados de la tarjeta y la última columna quedaba encima del borde). Si
+// la tabla es más ancha que la tarjeta, se desplaza hacia el lado DENTRO de
+// ella.
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto -mx-5 px-5">
+    <div className="overflow-x-auto px-2 pb-1">
       <table className="w-full text-sm border-collapse min-w-[640px]">{children}</table>
     </div>
   );

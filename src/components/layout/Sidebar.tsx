@@ -130,7 +130,7 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="no-imprimir w-64 shrink-0 bg-[var(--color-sidebar)] text-white flex flex-col h-screen sticky top-0">
+    <aside className="no-imprimir w-56 shrink-0 bg-[var(--color-sidebar)] text-white flex flex-col h-screen sticky top-0">
       <div className="flex items-center gap-3 px-5 pt-5 pb-4">
         <Image src="/logo.png" alt="Grupo Las Flores" width={36} height={36} className="w-9 h-9 shrink-0 rounded-full object-cover" priority />
         <div className="min-w-0">
@@ -280,7 +280,7 @@ function PerfilUsuario() {
 
   return (
     <div className="border-t border-[var(--color-sidebar-border)] px-3 py-3">
-      <div className="flex items-center gap-2.5 px-2">
+      <div className="flex items-center gap-2 px-1">
         <div className="w-9 h-9 rounded-full bg-[var(--color-terracota)] text-white flex items-center justify-center text-xs font-bold shrink-0">
           {usuario.iniciales}
         </div>
@@ -293,7 +293,7 @@ function PerfilUsuario() {
           onClick={cerrarSesion}
           title="Cerrar sesión"
           aria-label="Cerrar sesión"
-          className="shrink-0 rounded-lg p-2 text-white/55 hover:text-white hover:bg-[var(--color-sidebar-hover)] transition-colors cursor-pointer"
+          className="shrink-0 rounded-lg p-1.5 text-white/55 hover:text-white hover:bg-[var(--color-sidebar-hover)] transition-colors cursor-pointer"
         >
           <LogOut size={16} />
         </button>
