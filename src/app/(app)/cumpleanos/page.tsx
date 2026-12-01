@@ -23,6 +23,7 @@ import {
   seguimientosConNuevos, seguimientoDefectoPara, proximosCumpleanosDe, clientesPorDia, esHoy, pendientesDeSaludarDe,
 } from "@/lib/seguimiento-helpers";
 import { ClienteIndividual, SeguimientoCumple } from "@/lib/types";
+import { Select } from "@/components/ui/Select";
 
 const MESES_LABEL = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -687,15 +688,17 @@ function SeguimientoTabla({
               <Td><Badge tono="verde"><CheckCircle2 size={11} /> Enviado</Badge></Td>
               <Td>
                 {editable ? (
-                  <select
+                  <Select<"si" | "no" | "pendiente">
+                    tamano="sm"
                     value={s.reservacion}
-                    onChange={(e) => void onGuardar(s, { reservacion: e.target.value as "si" | "no" | "pendiente" })}
-                    className="text-xs border border-[var(--color-gris-claro)]/50 rounded-lg px-2 py-1 bg-white"
-                  >
-                    <option value="pendiente">—</option>
-                    <option value="si">Sí</option>
-                    <option value="no">No</option>
-                  </select>
+                    onChange={(v) => void onGuardar(s, { reservacion: v })}
+                    ariaLabel={"Reservación de " + s.nombre}
+                    opciones={[
+                      { value: "pendiente", label: "—" },
+                      { value: "si", label: "Sí" },
+                      { value: "no", label: "No" },
+                    ]}
+                  />
                 ) : (
                   <>
                     {s.reservacion === "si" && <Badge tono="verde">Sí</Badge>}

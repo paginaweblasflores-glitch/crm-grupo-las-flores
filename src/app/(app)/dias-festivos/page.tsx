@@ -16,6 +16,7 @@ import { BASE_DATE } from "@/lib/mock/seed";
 import { NEGOCIOS } from "@/lib/mock/negocios";
 import { requerido, Errores } from "@/lib/validacion";
 import { Festividad, TipoFestividad, NegocioId } from "@/lib/types";
+import { Select } from "@/components/ui/Select";
 
 const TIPO_LABEL: Record<TipoFestividad, string> = { religioso: "Religioso", civico: "Cívico", comercial: "Comercial" };
 const TIPO_TONO: Record<TipoFestividad, "azul" | "verde" | "naranja"> = { religioso: "azul", civico: "verde", comercial: "naranja" };
@@ -207,19 +208,27 @@ function FestividadForm({
           </Campo>
         </div>
         <Campo label="Mes" requerido>
-          <select value={mes} onChange={(e) => setMes(Number(e.target.value))} className="input bg-white">
-            {MESES_LABEL.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-          </select>
+          <Select<number>
+            value={mes}
+            onChange={setMes}
+            ariaLabel="Mes"
+            opciones={MESES_LABEL.map((m, i) => ({ value: i + 1, label: m }))}
+          />
         </Campo>
         <Campo label="Día" requerido>
           <input type="number" min={1} max={31} value={dia} onChange={(e) => setDia(Math.min(31, Math.max(1, Number(e.target.value))))} className="input" />
         </Campo>
         <Campo label="Tipo">
-          <select value={tipo} onChange={(e) => setTipo(e.target.value as TipoFestividad)} className="input bg-white">
-            <option value="comercial">Comercial</option>
-            <option value="religioso">Religioso</option>
-            <option value="civico">Cívico</option>
-          </select>
+          <Select<TipoFestividad>
+            value={tipo}
+            onChange={setTipo}
+            ariaLabel="Tipo"
+            opciones={[
+              { value: "comercial", label: "Comercial" },
+              { value: "religioso", label: "Religioso" },
+              { value: "civico", label: "Cívico" },
+            ]}
+          />
         </Campo>
         <Campo label="Descripción (opcional)">
           <input value={descripcion} onChange={(e) => setDescripcion(e.target.value)} className="input" />

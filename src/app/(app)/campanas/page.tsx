@@ -21,6 +21,7 @@ import { WHATSAPP_CONECTADA } from "@/lib/config";
 import { requerido, Errores } from "@/lib/validacion";
 import { Campana, NegocioId } from "@/lib/types";
 import { enlaceWhatsApp } from "@/lib/whatsapp";
+import { Select } from "@/components/ui/Select";
 
 const PUBLICO_LABEL: Record<string, string> = { todos: "Todos los clientes", natural: "Clientes naturales", corporativo: "Clientes corporativos" };
 
@@ -545,11 +546,16 @@ function CampanaForm({
           <input value={nombre} onChange={(e) => setNombre(e.target.value)} placeholder="Ej. Promoción de temporada" className="input" />
         </Campo>
         <Campo label="Público objetivo">
-          <select value={publico} onChange={(e) => setPublico(e.target.value as Campana["publico"])} className="input bg-white">
-            <option value="todos">{PUBLICO_LABEL.todos}</option>
-            <option value="natural">{PUBLICO_LABEL.natural}</option>
-            <option value="corporativo">{PUBLICO_LABEL.corporativo}</option>
-          </select>
+          <Select<Campana["publico"]>
+            value={publico}
+            onChange={setPublico}
+            ariaLabel="Público objetivo"
+            opciones={[
+              { value: "todos", label: PUBLICO_LABEL.todos },
+              { value: "natural", label: PUBLICO_LABEL.natural },
+              { value: "corporativo", label: PUBLICO_LABEL.corporativo },
+            ]}
+          />
         </Campo>
         <div className="sm:col-span-2">
           <label className="block text-xs font-semibold text-[var(--color-gris-medio)] mb-1.5">Sucursales</label>

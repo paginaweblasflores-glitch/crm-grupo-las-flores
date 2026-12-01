@@ -4,7 +4,8 @@ import { useState, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/app-context";
-import { Eye, EyeOff, ChevronDown, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Select } from "@/components/ui/Select";
 
 // Orden fijo de la lista del login — la jerarquía del organigrama, no
 // alfabético ni "más reciente primero" (ese es el orden que usan las
@@ -80,23 +81,14 @@ export default function LoginPage() {
             <label className="block text-xs font-bold uppercase tracking-wider text-[var(--color-gris)] mb-1.5">
               Usuario <span className="text-[var(--color-rojo)]">*</span>
             </label>
-            <div className="relative">
-              <select
-                value={usuario}
-                onChange={(e) => alSeleccionarUsuario(e.target.value)}
-                className="w-full px-3.5 py-3 rounded-xl border border-[var(--color-gris-claro)] text-sm font-medium text-[var(--color-gris)] bg-white focus:outline-none focus:border-[var(--color-terracota)] focus:ring-2 focus:ring-[var(--color-terracota)]/20 transition-all appearance-none cursor-pointer pr-10 shadow-sm"
-              >
-                <option value="" disabled>Selecciona tu usuario...</option>
-                {usuariosOrdenados.map((u) => (
-                  <option key={u.id} value={u.usuario}>
-                    {u.nombre}
-                  </option>
-                ))}
-              </select>
-              <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--color-gris-medio)]">
-                <ChevronDown size={18} />
-              </div>
-            </div>
+            <Select<string>
+              tamano="lg"
+              value={usuario}
+              onChange={alSeleccionarUsuario}
+              placeholder="Selecciona tu usuario..."
+              ariaLabel="Usuario"
+              opciones={usuariosOrdenados.map((u) => ({ value: u.usuario, label: u.nombre }))}
+            />
           </div>
 
           {/* Campo Contraseña */}

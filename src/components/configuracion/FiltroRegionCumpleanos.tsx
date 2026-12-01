@@ -6,6 +6,7 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import { useData } from "@/lib/data-context";
 import { NegocioId } from "@/lib/types";
 import { filtroRegionDe, REGIONES_PERU, REGION_POR_DEFECTO } from "@/lib/region-cumpleanos";
+import { Select } from "@/components/ui/Select";
 
 // Configuración del filtro de Cumpleaños por región, de UN negocio — Ventas
 // ve solo el de su negocio; Gerencial, uno por cada negocio (ver
@@ -127,15 +128,15 @@ function FormularioFiltro({
             ))}
           </div>
           {disponibles.length > 0 && (
-            <select
-              value=""
-              onChange={(e) => agregar(e.target.value)}
-              className="input bg-white max-w-xs"
-              aria-label="Agregar región"
-            >
-              <option value="">+ Agregar región…</option>
-              {disponibles.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
+            <div className="max-w-xs">
+              <Select<string>
+                value=""
+                onChange={agregar}
+                placeholder="+ Agregar región…"
+                ariaLabel="Agregar región"
+                opciones={disponibles.map((r) => ({ value: r, label: r }))}
+              />
+            </div>
           )}
           {sinRegiones && (
             <p className="text-[11px] text-[var(--color-rojo)] mt-1 font-medium">

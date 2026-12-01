@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Select } from "@/components/ui/Select";
 
 // Números de página a mostrar: siempre primera, última, la actual y una a
 // cada lado — el resto se resume con "…". Con 84 páginas (8000+ clientes a
@@ -45,18 +46,16 @@ export function Paginador({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pt-3 pb-1 px-1">
-      <label className="flex items-center gap-2 text-xs text-[var(--color-gris-medio)]">
+      <div className="flex items-center gap-2 text-xs text-[var(--color-gris-medio)]">
         Filas por página
-        <select
+        <Select<number>
+          tamano="sm"
           value={porPagina}
-          onChange={(e) => onCambiarPorPagina(Number(e.target.value))}
-          className="border border-[var(--color-gris-claro)]/60 rounded-lg pl-2 pr-1 py-1 text-xs font-semibold text-[var(--color-gris)] bg-white focus:outline-none focus:ring-1 focus:ring-[var(--color-terracota)]"
-        >
-          {opciones.map((n) => (
-            <option key={n} value={n}>{n}</option>
-          ))}
-        </select>
-      </label>
+          onChange={onCambiarPorPagina}
+          ariaLabel="Filas por página"
+          opciones={opciones.map((n) => ({ value: n, label: String(n) }))}
+        />
+      </div>
 
       <div className="flex items-center gap-4">
         <span className="text-xs text-[var(--color-gris-medio)] whitespace-nowrap">

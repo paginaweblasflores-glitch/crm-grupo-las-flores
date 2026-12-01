@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { CampoContrasena } from "@/components/ui/CampoContrasena";
 import { Usuario, UsuarioNuevo, UsuarioPatch, NegocioId } from "@/lib/types";
 import { requerido, Errores } from "@/lib/validacion";
+import { Select } from "@/components/ui/Select";
 
 // Cargos sugeridos según el tipo de negocio — evita texto libre para lo más
 // común, pero deja "Otro" para casos puntuales.
@@ -275,13 +276,12 @@ function UsuarioForm({
       </div>
       <form onSubmit={guardar} noValidate className="space-y-3">
         <Campo label="Negocio" requerido>
-          <select
+          <Select<NegocioId>
             value={form.negocioId}
-            onChange={(e) => setForm((f) => ({ ...f, negocioId: e.target.value as NegocioId, cargo: "", cargoOtro: "" }))}
-            className="input bg-white"
-          >
-            {negocios.map((n) => <option key={n.id} value={n.id}>{n.nombre}</option>)}
-          </select>
+            onChange={(v) => setForm((f) => ({ ...f, negocioId: v, cargo: "", cargoOtro: "" }))}
+            ariaLabel="Negocio"
+            opciones={negocios.map((n) => ({ value: n.id as NegocioId, label: n.nombre }))}
+          />
           {negocioForm && !negocioForm.operando && (
             <p className="text-[11px] text-[var(--color-naranja)] mt-1">Este negocio todavía no opera — la cuenta queda lista para cuando abra.</p>
           )}
@@ -295,15 +295,13 @@ function UsuarioForm({
           />
         </Campo>
         <Campo label="Cargo" requerido error={errores.cargo}>
-          <select
+          <Select<string>
             value={form.cargo}
-            onChange={(e) => setForm((f) => ({ ...f, cargo: e.target.value }))}
-            className="input bg-white"
-          >
-            <option value="">Selecciona un cargo…</option>
-            {opcionesCargo.map((c) => <option key={c} value={c}>{c}</option>)}
-            <option value={CARGO_OTRO}>{CARGO_OTRO}</option>
-          </select>
+            onChange={(v) => setForm((f) => ({ ...f, cargo: v }))}
+            placeholder="Selecciona un cargo…"
+            ariaLabel="Cargo"
+            opciones={[...opcionesCargo, CARGO_OTRO].map((c) => ({ value: c, label: c }))}
+          />
           {form.cargo === CARGO_OTRO && (
             <input
               value={form.cargoOtro}

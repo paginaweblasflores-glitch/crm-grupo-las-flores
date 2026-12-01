@@ -9,6 +9,7 @@ import {
   requerido, celularPeru, emailOpcional, fechaPasada, limitarDigitos,
   rucPeru, soloLetras, nombrePersona, Errores,
 } from "@/lib/validacion";
+import { Select } from "@/components/ui/Select";
 
 export function NuevoClienteForm({
   negocioId, registradoPor, celularExiste, individualDuplicado, onGuardarIndividual, onGuardarCorporativo, onCancelar,
@@ -341,12 +342,12 @@ function FormCorporativo({
       </Campo>
 
       <Campo label="Cargo del representante">
-        <select value={cargoRepresentante} onChange={(e) => setCargoRepresentante(e.target.value)} className="input bg-white">
-          <option>Gerente General</option>
-          <option>Administrador</option>
-          <option>Jefe de Recursos Humanos</option>
-          <option>Asistente de Gerencia</option>
-        </select>
+        <Select<string>
+          value={cargoRepresentante}
+          onChange={setCargoRepresentante}
+          ariaLabel="Cargo del representante"
+          opciones={["Gerente General", "Administrador", "Jefe de Recursos Humanos", "Asistente de Gerencia"].map((c) => ({ value: c, label: c }))}
+        />
       </Campo>
       <Campo label="Celular del representante (WhatsApp)" requerido error={errores.celular}>
         <input value={celular} onChange={(e) => setCelular(limitarDigitos(e.target.value, 9))} maxLength={9} inputMode="numeric" placeholder="9XXXXXXXX" className="input" />
@@ -398,7 +399,7 @@ function Campo({
 }
 
 // Sentinela para "el valor no está en la lista" — nunca se guarda tal cual,
-// solo decide si el <select> muestra el <input> de texto libre debajo.
+// solo decide si el desplegable muestra el <input> de texto libre debajo.
 const OTRO = "__otro__";
 
 // Select con salida a mano: si lo que hace falta no está en la lista corta
@@ -415,18 +416,15 @@ function SelectConOtro({
 
   return (
     <Campo label={label} requerido={requerido} error={error}>
-      <select
+      <Select<string>
         value={seleccion}
-        onChange={(e) => {
-          const v = e.target.value;
+        onChange={(v) => {
           setSeleccion(v);
           onChange(v === OTRO ? "" : v);
         }}
-        className="input bg-white"
-      >
-        {opciones.map((o) => <option key={o} value={o}>{o}</option>)}
-        <option value={OTRO}>Otro (escribir)</option>
-      </select>
+        ariaLabel={label}
+        opciones={[...opciones.map((o) => ({ value: o, label: o })), { value: OTRO, label: "Otro (escribir)" }]}
+      />
       {seleccion === OTRO && (
         <input
           value={value}
