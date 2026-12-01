@@ -277,8 +277,9 @@ export default function ClientesPage() {
                 <Th>Representante</Th>
                 <Th>Cargo</Th>
                 <Th>Celular</Th>
-                <Th>Departamento</Th>
-                <Th>Provincia</Th>
+                {/* Departamento y Provincia no se muestran en la tabla (casi
+                    siempre Ayacucho / Huamanga — pedido de Joel); siguen en
+                    la ficha del cliente, en el formulario y en el Excel. */}
                 <Th>Distrito</Th>
                 <Th>{" "}</Th>
               </Thead>
@@ -291,8 +292,6 @@ export default function ClientesPage() {
                     <Td>{c.nombreRepresentante}</Td>
                     <Td>{c.cargoRepresentante}</Td>
                     <Td>{c.celular}</Td>
-                    <Td>{valorOGuion(c.departamento)}</Td>
-                    <Td>{valorOGuion(c.provincia)}</Td>
                     <Td>{valorOGuion(c.distrito)}</Td>
                     <Td>
                       <div className="flex items-center gap-1">
