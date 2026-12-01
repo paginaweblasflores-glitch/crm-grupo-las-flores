@@ -83,7 +83,7 @@ export function mapClienteIndividual(r: Record<string, unknown>): ClienteIndivid
     creadoEn: (r.creado_en as string) ?? undefined,
     nombres: capitalizar(r.nombres as string),
     apellidos: capitalizar(r.apellidos as string),
-    fechaNacimiento: r.fecha_nacimiento as string,
+    fechaNacimiento: (r.fecha_nacimiento as string | null) ?? "", // opcional (NULL en la base)
     celular: r.celular as string,
     departamento: r.departamento as string,
     provincia: r.provincia as string,
@@ -352,7 +352,7 @@ export async function dbEliminarUsuario(id: string): Promise<void> {
 export async function dbCrearClienteIndividual(c: ClienteIndividual): Promise<ClienteIndividual> {
   const { data, error } = await supabase.from("clientes_individuales").insert({
     negocio_id: c.negocioId, numero: c.numero, fecha_registro: c.fechaRegistro, nombres: c.nombres,
-    apellidos: c.apellidos, fecha_nacimiento: c.fechaNacimiento, celular: c.celular,
+    apellidos: c.apellidos, fecha_nacimiento: c.fechaNacimiento || null, celular: c.celular,
     departamento: c.departamento, provincia: c.provincia, distrito: c.distrito, origen: c.origen,
     registrado_por: c.registradoPor ?? null, tipo_documento: c.tipoDocumento ?? null,
     numero_documento: c.numeroDocumento ?? null, email: c.email ?? null, genero: c.genero ?? null,
@@ -380,7 +380,7 @@ export async function dbActualizarClienteIndividual(id: string, patch: Partial<C
   const row: Record<string, unknown> = {};
   if (patch.nombres !== undefined) row.nombres = patch.nombres;
   if (patch.apellidos !== undefined) row.apellidos = patch.apellidos;
-  if (patch.fechaNacimiento !== undefined) row.fecha_nacimiento = patch.fechaNacimiento;
+  if (patch.fechaNacimiento !== undefined) row.fecha_nacimiento = patch.fechaNacimiento || null;
   if (patch.celular !== undefined) row.celular = patch.celular;
   if (patch.departamento !== undefined) row.departamento = patch.departamento;
   if (patch.provincia !== undefined) row.provincia = patch.provincia;

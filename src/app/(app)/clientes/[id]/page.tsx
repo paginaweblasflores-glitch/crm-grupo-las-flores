@@ -63,7 +63,8 @@ function FichaIndividual({
   vendedor?: Usuario;
   onVolver: () => void;
 }) {
-  const edad = new Date().getFullYear() - new Date(cliente.fechaNacimiento).getFullYear();
+  // La fecha de nacimiento es opcional — sin ella no hay edad ni cumpleaños.
+  const edad = cliente.fechaNacimiento ? new Date().getFullYear() - new Date(cliente.fechaNacimiento).getFullYear() : null;
   const procedencia = procedenciaDe(cliente);
 
   return (
@@ -102,7 +103,9 @@ function FichaIndividual({
             </div>
             <div className="flex items-center gap-2.5 text-[var(--color-gris)]">
               <Cake size={15} className="text-[var(--color-gris-medio)] shrink-0" />
-              {new Date(cliente.fechaNacimiento).toLocaleDateString("es-PE", { day: "2-digit", month: "long" })} · {edad} años
+              {cliente.fechaNacimiento
+                ? <>{new Date(cliente.fechaNacimiento).toLocaleDateString("es-PE", { day: "2-digit", month: "long" })} · {edad} años</>
+                : <span className="text-[var(--color-gris-medio)]">Fecha de nacimiento pendiente</span>}
             </div>
             {vendedor && (
               <div className="flex items-center gap-2.5 text-[var(--color-gris)]">

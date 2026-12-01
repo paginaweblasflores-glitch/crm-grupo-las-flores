@@ -83,7 +83,7 @@ create table clientes_individuales (
   fecha_registro date not null default current_date,
   nombres text not null,
   apellidos text not null,
-  fecha_nacimiento date not null,
+  fecha_nacimiento date,                  -- opcional (pedido de Marketing): sin fecha no entra en Cumpleaños
   -- El celular solo NO es único a propósito: dos clientes distintos pueden
   -- compartir un mismo celular de verdad (un teléfono familiar/de la casa) —
   -- pasó con datos reales. Lo que identifica a "el mismo cliente" es celular +
@@ -119,7 +119,8 @@ create table clientes_individuales (
 );
 create index idx_clientes_individuales_negocio on clientes_individuales(negocio_id);
 create index idx_clientes_individuales_sorteo on clientes_individuales(sorteo_slug) where sorteo_slug is not null;
-create unique index idx_clientes_individuales_negocio_celular_nacimiento on clientes_individuales(negocio_id, celular, fecha_nacimiento);
+-- NULLS NOT DISTINCT: "sin fecha" cuenta como un valor más (mismo celular y ambos sin fecha = repetido).
+create unique index idx_clientes_individuales_negocio_celular_nacimiento on clientes_individuales(negocio_id, celular, fecha_nacimiento) nulls not distinct;
 
 -- --- Clientes corporativos ----------------------------------------------------
 create table clientes_corporativos (

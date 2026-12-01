@@ -62,8 +62,9 @@ export function clientesParaCumpleanos(
   negocioId: NegocioId,
   filtros: FiltroRegionCumple[] | undefined
 ): ClienteIndividual[] {
+  // Sin fecha de nacimiento (es opcional) no hay cumpleaños que saludar.
   return clientesIndividualesPorNegocio(clientesIndividuales, negocioId).filter((c) =>
-    entraEnFiltroRegion(c, filtroRegionDe(filtros, c.negocioId))
+    Boolean(c.fechaNacimiento) && entraEnFiltroRegion(c, filtroRegionDe(filtros, c.negocioId))
   );
 }
 

@@ -59,7 +59,7 @@ export interface ClienteIndividual {
   creadoEn?: string; // timestamp real (con hora) — para mostrar "hace X min/horas", no para filtrar por periodo
   nombres: string;
   apellidos: string;
-  fechaNacimiento: string; // ISO
+  fechaNacimiento: string; // ISO 'AAAA-MM-DD' — opcional: "" si no se registró (sin fecha no entra en Cumpleaños)
   celular: string;
   // Procedencia — cascada Departamento → Provincia → Distrito (Ayacucho/
   // Huamanga). Solo el departamento es obligatorio: fuera de Huamanga (o de

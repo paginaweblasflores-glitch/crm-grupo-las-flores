@@ -173,7 +173,8 @@ function FormIndividual({
     if (eCelular) err.celular = eCelular;
     const eEmail = emailOpcional(email);
     if (eEmail) err.email = eEmail;
-    const eFecha = fechaPasada(fechaNacimiento, "La fecha de nacimiento");
+    // Opcional (pedido de Marketing): si se escribe, tiene que ser válida.
+    const eFecha = fechaNacimiento ? fechaPasada(fechaNacimiento, "La fecha de nacimiento") : null;
     if (eFecha) err.fechaNacimiento = eFecha;
     // Recién con las dos cosas válidas tiene sentido buscar el duplicado —
     // un celular repetido ya no basta solo, hace falta que la fecha de
@@ -242,8 +243,11 @@ function FormIndividual({
         <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@correo.com" className="input" />
       </Campo>
 
-      <Campo label="Fecha de nacimiento" requerido error={errores.fechaNacimiento}>
+      <Campo label="Fecha de nacimiento (opcional)" error={errores.fechaNacimiento}>
         <input type="date" value={fechaNacimiento} onChange={(e) => setFechaNacimiento(e.target.value)} className="input" />
+        {!fechaNacimiento && !errores.fechaNacimiento && (
+          <p className="text-[11px] text-[var(--color-gris-medio)] mt-1">Sin fecha no recibe el saludo de cumpleaños — se puede completar después.</p>
+        )}
       </Campo>
 
       <CamposUbicacion {...ubicacion} errores={errores} />
