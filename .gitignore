@@ -53,3 +53,6 @@ base de datos/importar_*
 
 # material de capacitación interna del personal (PDFs de contexto): nunca al repositorio
 capacitacion/
+
+# contraseñas de prueba que Joel deja para que Claude pruebe en localhost: nunca al repositorio
+credenciales-prueba.md
