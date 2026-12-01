@@ -82,6 +82,15 @@ body {
   border-color: var(--color-terracota);
 }
 
+/* Scroll sin barra visible (menú lateral): se sigue desplazando con la rueda
+   o el dedo, solo no se dibuja la barra. */
+.sin-barra-scroll {
+  scrollbar-width: none;
+}
+.sin-barra-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 /* --- Exportar reporte a PDF (Ctrl+P del navegador) -------------------- */
 @media print {
   .no-imprimir {

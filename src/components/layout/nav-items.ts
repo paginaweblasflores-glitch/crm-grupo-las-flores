@@ -1,24 +1,28 @@
 import {
   LayoutDashboard, Users, Gift, Megaphone,
-  MessageCircle, UserCog, Sparkles, PartyPopper, Settings,
+  MessageCircle, UserCog, Sparkles, PartyPopper, Settings, HeartHandshake,
 } from "lucide-react";
 import { ModuloId } from "@/lib/permissions";
 
-// Los módulos se agrupan por prioridad/importancia real de uso — no es una
-// lista plana. "Principal" es el panel de entrada; "Operación diaria" es lo
-// que el equipo usa hora a hora; "Relación con el cliente" es seguimiento y
-// marketing (menos frecuente que la operación, pero recurrente); "Gestión"
-// es lo administrativo, lo que Gerencial revisa cada cierto tiempo, no cada
-// día. El orden dentro de NAV_ITEMS ya refleja esta prioridad de arriba a
-// abajo — Sidebar.tsx solo le pone el rótulo de sección encima.
-export type GrupoNav = "Principal" | "Operación diaria" | "Relación con el cliente" | "Gestión";
+// Menú lateral: módulos sueltos + grupos desplegables (como el sistema de
+// Logística). Un grupo agrupa módulos de un mismo tema bajo un solo ítem que
+// se abre y se cierra; los módulos sueltos van directo. El orden de
+// NAV_ITEMS es el orden en pantalla (un grupo aparece donde está su primer
+// módulo).
+export type GrupoNav = "Fidelización";
+
+export const GRUPOS_NAV: Record<GrupoNav, { icon: typeof LayoutDashboard }> = {
+  // Todo lo que sirve para mantener al cliente volviendo: el saludo de
+  // cumpleaños, el chat, las campañas y el calendario de fechas para armarlas.
+  Fidelización: { icon: HeartHandshake },
+};
 
 export interface NavItem {
   href: string;
   label: string;
   modulo: ModuloId;
   icon: typeof LayoutDashboard;
-  grupo: GrupoNav;
+  grupo?: GrupoNav; // sin grupo = módulo suelto en el menú
   soloUmaru?: boolean;
   soloLasFlores?: boolean;
   // Casi todos los módulos son operativos — necesitan un negocio específico
@@ -35,13 +39,13 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Panel Principal", modulo: "dashboard", icon: LayoutDashboard, grupo: "Principal", labelResumen: "Panel Ejecutivo", disponibleEnTodas: true },
-  { href: "/clientes", label: "Clientes", modulo: "clientes", icon: Users, grupo: "Operación diaria" },
-  { href: "/cumpleanos", label: "Cumpleaños", modulo: "cumpleanos", icon: Gift, grupo: "Relación con el cliente" },
-  { href: "/mensajeria", label: "Mensajería", modulo: "mensajeria", icon: MessageCircle, grupo: "Relación con el cliente" },
-  { href: "/campanas", label: "Campañas", modulo: "campanas", icon: Megaphone, grupo: "Relación con el cliente" },
-  { href: "/dias-festivos", label: "Días Festivos", modulo: "diasFestivos", icon: PartyPopper, grupo: "Relación con el cliente" },
-  { href: "/estrategias", label: "Estrategias", modulo: "estrategias", icon: Sparkles, grupo: "Gestión" },
-  { href: "/usuarios", label: "Usuarios", modulo: "usuarios", icon: UserCog, grupo: "Gestión" },
-  { href: "/configuracion", label: "Configuración", modulo: "configuracion", icon: Settings, grupo: "Gestión", disponibleEnTodas: true },
+  { href: "/dashboard", label: "Panel Principal", modulo: "dashboard", icon: LayoutDashboard, labelResumen: "Panel Ejecutivo", disponibleEnTodas: true },
+  { href: "/clientes", label: "Clientes", modulo: "clientes", icon: Users },
+  { href: "/cumpleanos", label: "Cumpleaños", modulo: "cumpleanos", icon: Gift, grupo: "Fidelización" },
+  { href: "/mensajeria", label: "Mensajería", modulo: "mensajeria", icon: MessageCircle, grupo: "Fidelización" },
+  { href: "/campanas", label: "Campañas", modulo: "campanas", icon: Megaphone, grupo: "Fidelización" },
+  { href: "/dias-festivos", label: "Días Festivos", modulo: "diasFestivos", icon: PartyPopper, grupo: "Fidelización" },
+  { href: "/estrategias", label: "Estrategias", modulo: "estrategias", icon: Sparkles },
+  { href: "/usuarios", label: "Usuarios", modulo: "usuarios", icon: UserCog },
+  { href: "/configuracion", label: "Configuración", modulo: "configuracion", icon: Settings, disponibleEnTodas: true },
 ];
