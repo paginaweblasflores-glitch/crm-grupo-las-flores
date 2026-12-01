@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Gift, MessageCircle, CheckCircle2, Settings2, Pencil, RotateCcw, ChevronLeft, ChevronRight, Clock, Lock, MapPin } from "lucide-react";
+import { Gift, MessageCircle, CheckCircle2, Settings2, Pencil, RotateCcw, ChevronLeft, ChevronRight, Clock, Lock, MapPin, Trash2 } from "lucide-react";
 import { useApp } from "@/lib/app-context";
 import { puedeAutorizar } from "@/lib/permissions";
 import { Topbar } from "@/components/layout/Topbar";
@@ -24,6 +24,7 @@ import {
 } from "@/lib/seguimiento-helpers";
 import { ClienteIndividual, SeguimientoCumple } from "@/lib/types";
 import { Select } from "@/components/ui/Select";
+import { ModalConfirmar } from "@/components/ui/ModalConfirmar";
 
 const MESES_LABEL = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -65,8 +66,12 @@ export default function CumpleanosPage() {
   const router = useRouter();
   const {
     clientesIndividuales, clientesCorporativos, seguimientos: seguimientosReales, configsSaludo, aprobaciones, filtrosRegion, listo: datosListos,
-    crearSeguimiento, actualizarSeguimiento, guardarConfigSaludo, aprobarMes, crearMensaje,
+    crearSeguimiento, actualizarSeguimiento, guardarConfigSaludo, aprobarMes, crearMensaje, eliminarClienteIndividual,
   } = useData();
+  // Cliente a eliminar desde el calendario (pedido de Ventas: borrarlo sin
+  // tener que ir a buscarlo al módulo Clientes) — se confirma antes.
+  const [eliminando, setEliminando] = useState<ClienteIndividual | null>(null);
+  const [errorEliminar, setErrorEliminar] = useState<string | null>(null);
 
   // "Todas las sucursales" no es un negocio real — se redirige a Panel Principal.
   const fueraDeAlcance = negocio.id === "todas";
@@ -182,7 +187,11 @@ export default function CumpleanosPage() {
           editable={editable}
           config={config}
           onGuardar={guardar}
+          onEliminar={editable ? (c) => { setErrorEliminar(null); setEliminando(c); } : undefined}
         />
+        {errorEliminar && (
+          <p className="text-xs font-medium text-[var(--color-rojo)]">{errorEliminar}</p>
+        )}
 
         <Card>
           <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -230,6 +239,22 @@ export default function CumpleanosPage() {
           <SeguimientoTabla seguimientos={seguimientos} editable={editable} onGuardar={guardar} />
         </Card>
       </main>
+
+      {eliminando && (
+        <ModalConfirmar
+          titulo="Eliminar cliente"
+          mensaje={`¿Eliminar a ${eliminando.nombres} ${eliminando.apellidos}? Se borra del sistema por completo (no solo de Cumpleaños). Esto no se puede deshacer.`}
+          textoConfirmar="Eliminar"
+          onCancelar={() => setEliminando(null)}
+          onConfirmar={() => {
+            const c = eliminando;
+            setEliminando(null);
+            eliminarClienteIndividual(c.id).catch((e: Error) =>
+              setErrorEliminar(`No se pudo eliminar a ${c.nombres} ${c.apellidos}: ${e.message}`)
+            );
+          }}
+        />
+      )}
     </>
   );
 }
@@ -430,11 +455,12 @@ function ConfiguracionSaludoGeneral({
 }
 
 function CalendarioCumpleanos({
-  clientes, seguimientos, negocioNombre, editable, config, onGuardar,
+  clientes, seguimientos, negocioNombre, editable, config, onGuardar, onEliminar,
 }: {
   clientes: ClienteIndividual[]; seguimientos: SeguimientoCumple[];
   negocioNombre: string; editable: boolean;
   config: ConfigSaludo; onGuardar: (s: SeguimientoCumple, patch: Partial<SeguimientoCumple>) => Promise<void>;
+  onEliminar?: (c: ClienteIndividual) => void;
 }) {
   const [mes, setMes] = useState(BASE_DATE.getMonth() + 1);
   const [diaSeleccionado, setDiaSeleccionado] = useState<number | null>(BASE_DATE.getDate());
@@ -522,6 +548,7 @@ function CalendarioCumpleanos({
                     configGeneral={config}
                     onGuardar={onGuardar}
                     editable={editable}
+                    onEliminar={onEliminar ? () => onEliminar(c) : undefined}
                   />
                 );
               })}
@@ -534,12 +561,13 @@ function CalendarioCumpleanos({
 }
 
 function ClienteDelDia({
-  seguimiento, negocioNombre, configGeneral, onGuardar, editable,
+  seguimiento, negocioNombre, configGeneral, onGuardar, editable, onEliminar,
 }: {
   seguimiento: SeguimientoCumple; negocioNombre: string;
   configGeneral: ConfigSaludo;
   onGuardar: (s: SeguimientoCumple, patch: Partial<SeguimientoCumple>) => Promise<void>;
   editable: boolean;
+  onEliminar?: () => void;
 }) {
   const [editando, setEditando] = useState(false);
   const mensajeEfectivo = seguimiento.mensajePersonalizado || configGeneral.mensaje;
@@ -561,8 +589,23 @@ function ClienteDelDia({
           </Badge>
           {personalizado && <Badge tono="azul">Personalizado</Badge>}
           {editable && (
-            <button onClick={() => setEditando((v) => !v)} className="p-1.5 rounded-lg hover:bg-[var(--color-crema)] text-[var(--color-gris-medio)]">
+            <button
+              onClick={() => setEditando((v) => !v)}
+              title="Editar saludo"
+              aria-label={`Editar saludo de ${seguimiento.nombre}`}
+              className="p-1.5 rounded-lg hover:bg-[var(--color-crema)] text-[var(--color-gris-medio)]"
+            >
               <Pencil size={13} />
+            </button>
+          )}
+          {onEliminar && (
+            <button
+              onClick={onEliminar}
+              title="Eliminar cliente"
+              aria-label={`Eliminar a ${seguimiento.nombre}`}
+              className="p-1.5 rounded-lg hover:bg-[var(--color-rojo-claro)] text-[var(--color-gris-medio)] hover:text-[var(--color-rojo)] transition-colors"
+            >
+              <Trash2 size={13} />
             </button>
           )}
         </div>
