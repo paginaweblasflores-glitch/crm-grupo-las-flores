@@ -14,6 +14,7 @@ import {
   PERIODOS, Periodo, rangoDelPeriodo, etiquetaPeriodoAnterior,
 } from "@/lib/metrics";
 import { proximosCumpleanosDe } from "@/lib/seguimiento-helpers";
+import { clientesParaCumpleanos } from "@/lib/region-cumpleanos";
 import { BASE_DATE } from "@/lib/mock/seed";
 import { clientesIndividualesPorNegocio, corporativosPorNegocio } from "@/lib/mock/clientes";
 import { getNegocio } from "@/lib/mock/negocios";
@@ -35,8 +36,8 @@ function cambioTexto(valor: number | null, periodo: Periodo): string | undefined
 // siendo exclusivo de Gerencial.
 export function DashboardNegocio({ negocioId, operando }: { negocioId: NegocioId; operando: boolean }) {
   const [periodo, setPeriodo] = useState<Periodo>("semana");
-  const { clientesIndividuales, clientesCorporativos, seguimientos } = useData();
-  const datos = { clientesIndividuales, clientesCorporativos, seguimientos };
+  const { clientesIndividuales, clientesCorporativos, seguimientos, filtrosRegion } = useData();
+  const datos = { clientesIndividuales, clientesCorporativos, seguimientos, filtrosRegion };
 
   if (!operando) {
     return (
@@ -57,7 +58,7 @@ export function DashboardNegocio({ negocioId, operando }: { negocioId: NegocioId
   const cumpleanos = resumenCumpleanosPeriodo(datos, negocioId, periodo);
   const conversionSaludos = cumpleanos.enviados > 0 ? Math.round((cumpleanos.convertidos / cumpleanos.enviados) * 100) : 0;
   const serieClientes = serieClientesPorPeriodo(datos, negocioId, periodo);
-  const cumples = proximosCumpleanosDe(clientesIndividualesPorNegocio(clientesIndividuales, negocioId), BASE_DATE, 10);
+  const cumples = proximosCumpleanosDe(clientesParaCumpleanos(clientesIndividuales, negocioId, filtrosRegion), BASE_DATE, 10);
 
   return (
     <div className="space-y-6">

@@ -16,6 +16,7 @@ import { seguimientosPorNegocio } from "@/lib/mock/seguimiento";
 import { plantillaCumpleanos } from "@/lib/mensajes";
 import { useData } from "@/lib/data-context";
 import { seguimientosConNuevos } from "@/lib/seguimiento-helpers";
+import { clientesParaCumpleanos } from "@/lib/region-cumpleanos";
 import { Mensaje, NegocioId, SeguimientoCumple } from "@/lib/types";
 
 // Mismo criterio simple que la tabla de Cumpleaños: Estado lo pone el
@@ -46,7 +47,7 @@ function MensajeriaInner() {
   const [vista, setVista] = useState<"chats" | "programados">("chats");
   const [busqueda, setBusqueda] = useState("");
   const [clienteId, setClienteId] = useState<string | null>(clienteInicial);
-  const { clientesIndividuales, seguimientos: seguimientosReales, mensajes: todosLosMensajes, crearMensaje } = useData();
+  const { clientesIndividuales, seguimientos: seguimientosReales, mensajes: todosLosMensajes, filtrosRegion, crearMensaje } = useData();
 
   const { clientes, seguimientos, filtrados, mensajesPorCliente } = useMemo(() => {
     if (!usuario) {
@@ -60,7 +61,16 @@ function MensajeriaInner() {
     // no tiene una fila de seguimiento propia (por ejemplo, recién
     // registrado) — arma una de vista, sin guardarla, hasta que se envíe el
     // saludo de verdad (ver AutoEnvioCumpleanos en cumpleanos/page.tsx).
-    const seguimientos = seguimientosConNuevos(seguimientosPorNegocio(seguimientosReales, negocio.id), clientes, negocio.id);
+    // Solo los clientes de las regiones elegidas para cumpleaños (por
+    // defecto, Ayacucho) tienen saludo programado — mismo filtro que la
+    // página de Cumpleaños (ver lib/region-cumpleanos.ts). Lo ya enviado se
+    // conserva como historia.
+    const enRegion = new Set(clientesParaCumpleanos(clientesIndividuales, negocio.id, filtrosRegion).map((c) => c.id));
+    const seguimientos = seguimientosConNuevos(
+      seguimientosPorNegocio(seguimientosReales, negocio.id),
+      clientes.filter((c) => enRegion.has(c.id)),
+      negocio.id
+    ).filter((s) => s.clienteTipo !== "individual" || s.saludoEnviado || enRegion.has(s.clienteId));
 
     // Mensajes reales de este negocio, agrupados por cliente — ya vienen
     // ordenados ascendente (más viejo primero, ver cargarTodo en db.ts), así
@@ -99,7 +109,7 @@ function MensajeriaInner() {
       `${c.nombres} ${c.apellidos} ${c.celular}`.toLowerCase().includes(busqueda.toLowerCase())
     );
     return { clientes, seguimientos, filtrados, mensajesPorCliente };
-  }, [negocio.id, busqueda, usuario, clientesIndividuales, seguimientosReales, todosLosMensajes]);
+  }, [negocio.id, busqueda, usuario, clientesIndividuales, seguimientosReales, todosLosMensajes, filtrosRegion]);
 
   // "Todas las sucursales" no es un negocio real — se redirige a Panel Principal.
   const fueraDeAlcance = negocio.id === "todas";

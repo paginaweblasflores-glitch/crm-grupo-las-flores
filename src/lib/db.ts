@@ -8,7 +8,7 @@
 import { supabase } from "./supabase";
 import {
   Negocio, NegocioId, Usuario, UsuarioNuevo, UsuarioPatch, ClienteIndividual, ClienteCorporativo,
-  Campana, Festividad, SeguimientoCumple, Mensaje,
+  Campana, Festividad, SeguimientoCumple, Mensaje, FiltroRegionCumple,
 } from "./types";
 
 // Normaliza un nombre de persona a "Cada Palabra Capitalizada" sin importar
@@ -187,6 +187,22 @@ export interface ConfigSaludoRow {
   hora: string;
 }
 
+export async function dbGuardarFiltroRegion(f: FiltroRegionCumple): Promise<void> {
+  const { error } = await supabase.from("filtro_region_cumpleanos").upsert({
+    negocio_id: f.negocioId, todas: f.todas, departamentos: f.departamentos,
+    actualizado_en: new Date().toISOString(),
+  });
+  if (error) throw new Error(error.message);
+}
+
+export function mapFiltroRegion(r: Record<string, unknown>): FiltroRegionCumple {
+  return {
+    negocioId: r.negocio_id as NegocioId,
+    todas: r.todas as boolean,
+    departamentos: (r.departamentos as string[]) ?? [],
+  };
+}
+
 export interface AprobacionMesRow {
   negocioId: NegocioId;
   anio: number;
@@ -213,6 +229,7 @@ export interface DatosApp {
   configsSaludo: ConfigSaludoRow[];
   aprobaciones: AprobacionMesRow[];
   mensajes: Mensaje[];
+  filtrosRegion: FiltroRegionCumple[];
 }
 
 // PostgREST (el API que expone Supabase) nunca devuelve más de 1000 filas
@@ -248,7 +265,7 @@ async function traerTodasLasFilas(
 export async function cargarTodo(): Promise<DatosApp> {
   const [
     negocios, usuarios, individuales, corporativos, campanas,
-    festividades, seguimientos, configsSaludo, aprobaciones, mensajes,
+    festividades, seguimientos, configsSaludo, aprobaciones, mensajes, filtrosRegion,
   ] = await Promise.all([
     traerTodasLasFilas("negocios"),
     // El más reciente primero — el resto de la app (Clientes, Panel
@@ -267,6 +284,7 @@ export async function cargarTodo(): Promise<DatosApp> {
     // Orden ascendente (más viejo primero) — así una conversación se lee de
     // corrido de arriba hacia abajo, igual que en WhatsApp/Telegram.
     traerTodasLasFilas("mensajes", { columna: "creado_en", ascendente: true }),
+    traerTodasLasFilas("filtro_region_cumpleanos"),
   ]);
 
   return {
@@ -285,6 +303,7 @@ export async function cargarTodo(): Promise<DatosApp> {
       aprobadoEn: (r.aprobado_en as string) ?? undefined,
     })),
     mensajes: mensajes.map(mapMensaje),
+    filtrosRegion: filtrosRegion.map(mapFiltroRegion),
   };
 }
 
@@ -571,6 +590,7 @@ export const TABLAS_TIEMPO_REAL = [
   "config_saludo_cumpleanos",
   "aprobacion_cumpleanos_mes",
   "mensajes",
+  "filtro_region_cumpleanos",
 ] as const;
 
 export type TablaTiempoReal = (typeof TABLAS_TIEMPO_REAL)[number];
@@ -583,7 +603,7 @@ export interface CambioRealtime {
   vieja: Record<string, unknown> | null; // fila vieja (UPDATE/DELETE) — solo trae las columnas de la llave primaria
 }
 
-// Un solo canal para las 9 tablas — devuelve la función para cerrarlo
+// Un solo canal para las 10 tablas — devuelve la función para cerrarlo
 // (llamarla al desmontar el DataProvider).
 export function suscribirCambios(onCambio: (c: CambioRealtime) => void): () => void {
   let canal = supabase.channel("crm-cambios");

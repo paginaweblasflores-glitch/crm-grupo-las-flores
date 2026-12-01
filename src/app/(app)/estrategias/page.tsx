@@ -55,7 +55,7 @@ function EstrategiasContenido({
 }: { negocioId: NegocioId; negocioNombre: string; nombreUsuario: string }) {
   const { mensajes, enviar, limpiar, listo } = useEstrategiasChat(negocioId);
   const { config: configIA, listo: listoConfigIA } = useConfigIA();
-  const { clientesIndividuales, clientesCorporativos, seguimientos, campanas, festividades, usuarios } = useData();
+  const { clientesIndividuales, clientesCorporativos, seguimientos, filtrosRegion, campanas, festividades, usuarios } = useData();
   const [texto, setTexto] = useState("");
   const [escribiendo, setEscribiendo] = useState(false);
   const [confirmandoLimpiar, setConfirmandoLimpiar] = useState(false);
@@ -76,7 +76,7 @@ function EstrategiasContenido({
     enviar(contenido, "usuario");
     setTexto("");
     setEscribiendo(true);
-    const datos = { clientesIndividuales, clientesCorporativos, seguimientos };
+    const datos = { clientesIndividuales, clientesCorporativos, seguimientos, filtrosRegion };
     // Se intenta con Gemini de verdad (vía nuestro propio endpoint, para no
     // exponer la clave al navegador) y, si falla por cualquier motivo (sin
     // clave configurada, sin internet, límite de uso alcanzado), cae de

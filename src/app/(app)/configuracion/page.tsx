@@ -12,9 +12,12 @@ import { CampoContrasena } from "@/components/ui/CampoContrasena";
 import { useConfigWhatsAppAPI, useConfigIA } from "@/lib/store";
 import { Errores } from "@/lib/validacion";
 import { Usuario, UsuarioPatch } from "@/lib/types";
+import { NEGOCIOS_SEDES, getNegocio } from "@/lib/mock/negocios";
+import { FiltroRegionCumpleanos } from "@/components/configuracion/FiltroRegionCumpleanos";
 
-// Exclusivo de Gerencial (ver permissions.ts) — Dirección y Ventas no
-// administran su propia cuenta acá; las cuentas de Ventas las controla
+// Completo para Gerencial (ver permissions.ts). Ventas entra con nivel
+// "resumen": solo ve la región de Cumpleaños de su propio negocio.
+// Dirección y Ventas no administran su propia cuenta acá; las cuentas de Ventas las controla
 // Gerencial desde Usuarios. Antes cada API vivía escondida dentro del
 // módulo que la usa (WhatsApp en Campañas, IA en Estrategias); ahora ambas
 // viven acá, un solo lugar para "mi cuenta y las conexiones del sistema"
@@ -41,11 +44,34 @@ export default function ConfiguracionPage() {
     );
   }
 
+  // Ventas: solo la región de Cumpleaños de su propio negocio.
+  if (nivel === "resumen") {
+    const propio = getNegocio(usuario.negocioId);
+    return (
+      <>
+        <Topbar titulo="Configuración" descripcion={propio?.nombre ?? "Tu negocio"} />
+        <main className="flex-1 p-8 animate-fade-in space-y-6">
+          <FiltroRegionCumpleanos negocioId={usuario.negocioId} negocioNombre={propio?.nombre ?? usuario.negocioId} />
+        </main>
+      </>
+    );
+  }
+
   return (
     <>
       <Topbar titulo="Configuración" descripcion="Tu cuenta y las integraciones del sistema" />
       <main className="flex-1 p-8 animate-fade-in space-y-6">
         <MiPerfil usuario={usuario} editarUsuario={editarUsuario} />
+
+        <div>
+          <h2 className="text-sm font-semibold text-[var(--color-gris)]">Cumpleaños</h2>
+          <p className="text-xs text-[var(--color-gris-medio)] mt-0.5">
+            De qué región son los clientes que aparecen en Cumpleaños — cada negocio por separado.
+          </p>
+        </div>
+        {NEGOCIOS_SEDES.map((n) => (
+          <FiltroRegionCumpleanos key={n.id} negocioId={n.id} negocioNombre={n.nombre} />
+        ))}
 
         <div>
           <h2 className="text-sm font-semibold text-[var(--color-gris)]">Integraciones</h2>

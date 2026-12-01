@@ -1,8 +1,9 @@
-import { NegocioId, ClienteIndividual, ClienteCorporativo, SeguimientoCumple } from "./types";
+import { NegocioId, ClienteIndividual, ClienteCorporativo, SeguimientoCumple, FiltroRegionCumple } from "./types";
 import { BASE_DATE } from "./mock/seed";
 import { clientesIndividualesPorNegocio, corporativosPorNegocio } from "./mock/clientes";
 import { seguimientosPorNegocio, resumenCumpleanosHistoricoMes } from "./mock/seguimiento";
 import { esDeEsteMes } from "./seguimiento-helpers";
+import { clientesParaCumpleanos } from "./region-cumpleanos";
 import { NEGOCIOS } from "./mock/negocios";
 
 // Paquete de datos vivos (Supabase, vía useData()) que necesita casi toda
@@ -15,6 +16,9 @@ export interface DatosMetricas {
   clientesIndividuales: ClienteIndividual[];
   clientesCorporativos: ClienteCorporativo[];
   seguimientos: SeguimientoCumple[];
+  // Filtro de cumpleaños por región de cada negocio — sin él vale el de
+  // defecto (solo Ayacucho), ver lib/region-cumpleanos.ts.
+  filtrosRegion?: FiltroRegionCumple[];
 }
 
 function diasDesde(fechaISO: string): number {
@@ -79,7 +83,8 @@ export function resumenCumpleanosMes(datos: DatosMetricas, negocioId: NegocioId)
   // propia todavía) esto decía "0 clientes cumplen años este mes" aunque
   // hubiera cientos de cumpleaños reales — mismo criterio que ya usan los
   // StatTiles "Cumplen hoy"/"Próximos 10 días" de la página.
-  const clientesDelNegocio = clientesIndividualesPorNegocio(datos.clientesIndividuales, negocioId);
+  // Solo los clientes de las regiones elegidas (por defecto, Ayacucho).
+  const clientesDelNegocio = clientesParaCumpleanos(datos.clientesIndividuales, negocioId, datos.filtrosRegion);
   const totalDelMes = clientesDelNegocio.filter((c) => esDeEsteMes(c.fechaNacimiento)).length;
   return {
     totalDelMes,

@@ -224,6 +224,19 @@ create table config_saludo_cumpleanos (
   hora text not null default '09:00'      -- 'HH:mm'
 );
 
+-- --- Cumpleaños: filtro por región (departamento) -------------------------------
+-- Solo los clientes de estas regiones entran en Cumpleaños (lista, saludo
+-- automático, conteos). Sin fila para un negocio, el CRM usa solo
+-- 'Ayacucho'. Un cliente sin región registrada cuenta como Ayacucho.
+-- Lo cambian Ventas (su negocio) y Gerencial desde Configuración.
+create table filtro_region_cumpleanos (
+  negocio_id text primary key references negocios(id),
+  todas boolean not null default false,
+  departamentos text[] not null default array['Ayacucho'],
+  actualizado_en timestamptz not null default now(),
+  constraint filtro_region_cumpleanos_no_vacio check (todas or cardinality(departamentos) > 0)
+);
+
 -- --- Mensajería real (chat de Mensajería) --------------------------------------
 -- Reemplaza el chat que antes se guardaba solo en localStorage del
 -- navegador — cada mensaje (saludo de cumpleaños, campaña, o escrito a mano
@@ -262,6 +275,7 @@ alter table campanas enable row level security;
 alter table seguimiento_cumpleanos enable row level security;
 alter table aprobacion_cumpleanos_mes enable row level security;
 alter table config_saludo_cumpleanos enable row level security;
+alter table filtro_region_cumpleanos enable row level security;
 alter table mensajes enable row level security;
 
 create policy "permitir todo (prototipo)" on negocios for all using (true) with check (true);
@@ -280,6 +294,7 @@ create policy "permitir todo (prototipo)" on campanas for all using (true) with 
 create policy "permitir todo (prototipo)" on seguimiento_cumpleanos for all using (true) with check (true);
 create policy "permitir todo (prototipo)" on aprobacion_cumpleanos_mes for all using (true) with check (true);
 create policy "permitir todo (prototipo)" on config_saludo_cumpleanos for all using (true) with check (true);
+create policy "permitir todo (prototipo)" on filtro_region_cumpleanos for all using (true) with check (true);
 create policy "permitir todo (prototipo)" on mensajes for all using (true) with check (true);
 
 -- ============================================================================
@@ -297,5 +312,6 @@ alter publication supabase_realtime add table campanas;
 alter publication supabase_realtime add table festividades;
 alter publication supabase_realtime add table seguimiento_cumpleanos;
 alter publication supabase_realtime add table config_saludo_cumpleanos;
+alter publication supabase_realtime add table filtro_region_cumpleanos;
 alter publication supabase_realtime add table aprobacion_cumpleanos_mes;
 alter publication supabase_realtime add table mensajes;

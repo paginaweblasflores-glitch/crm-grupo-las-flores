@@ -25,7 +25,7 @@ const POR_PAGINA_DEFECTO = 10;
 export default function ProximosCumpleanosPage() {
   const { usuario, negocio } = useApp();
   const router = useRouter();
-  const { clientesIndividuales, seguimientos: seguimientosReales, listo: datosListos } = useData();
+  const { clientesIndividuales, seguimientos: seguimientosReales, filtrosRegion, listo: datosListos } = useData();
 
   const fueraDeAlcance = negocio.id === "todas";
   useEffect(() => {
@@ -49,6 +49,7 @@ export default function ProximosCumpleanosPage() {
     <ProximosContenido
       clientesIndividuales={clientesIndividuales}
       seguimientosReales={seguimientosReales}
+      filtrosRegion={filtrosRegion}
       negocioId={negocio.id}
       negocioNombre={negocio.nombre}
     />
@@ -56,14 +57,15 @@ export default function ProximosCumpleanosPage() {
 }
 
 function ProximosContenido({
-  clientesIndividuales, seguimientosReales, negocioId, negocioNombre,
+  clientesIndividuales, seguimientosReales, filtrosRegion, negocioId, negocioNombre,
 }: {
   clientesIndividuales: Parameters<typeof pendientesDeSaludarDe>[0];
   seguimientosReales: Parameters<typeof pendientesDeSaludarDe>[1];
   negocioId: Parameters<typeof pendientesDeSaludarDe>[2];
+  filtrosRegion: Parameters<typeof pendientesDeSaludarDe>[3];
   negocioNombre: string;
 }) {
-  const pendientes = pendientesDeSaludarDe(clientesIndividuales, seguimientosReales, negocioId);
+  const pendientes = pendientesDeSaludarDe(clientesIndividuales, seguimientosReales, negocioId, filtrosRegion);
 
   const [porPagina, setPorPagina] = useState(POR_PAGINA_DEFECTO);
   const [pagina, setPagina] = useState(1);

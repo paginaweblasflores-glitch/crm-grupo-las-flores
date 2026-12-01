@@ -78,7 +78,6 @@ function FichaIndividual({
             </div>
             <div className="min-w-0">
               <p className="font-semibold text-[var(--color-gris)] truncate">{cliente.nombres} {cliente.apellidos}</p>
-              {cliente.genero && <p className="text-xs text-[var(--color-gris-medio)]">{cliente.genero}</p>}
             </div>
           </div>
 

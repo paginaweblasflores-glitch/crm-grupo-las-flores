@@ -91,6 +91,13 @@ export interface ClienteIndividual {
   aceptaComunicaciones?: boolean; // consentimiento para campañas — buena práctica de CRM
 }
 
+// --- Filtro de cumpleaños por región (ver lib/region-cumpleanos.ts) --------
+export interface FiltroRegionCumple {
+  negocioId: NegocioId;
+  todas: boolean; // true = todos los clientes, sin importar la región
+  departamentos: string[]; // si todas = false: solo los de estas regiones
+}
+
 // --- Clientes corporativos (hoja "BASE DE DATOS CORPORATIVO") --------------
 export interface ClienteCorporativo {
   id: string;

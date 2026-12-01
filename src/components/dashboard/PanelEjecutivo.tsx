@@ -42,10 +42,10 @@ function sumarSeries(series: { mes: string; clientes: number }[][]) {
 export function PanelEjecutivo() {
   const [periodo, setPeriodo] = useState<Periodo>("mes");
   const negociosOperando = NEGOCIOS.filter((n) => n.operando);
-  const { clientesIndividuales, clientesCorporativos, seguimientos } = useData();
+  const { clientesIndividuales, clientesCorporativos, seguimientos, filtrosRegion } = useData();
   const datos = useMemo(
-    () => ({ clientesIndividuales, clientesCorporativos, seguimientos }),
-    [clientesIndividuales, clientesCorporativos, seguimientos]
+    () => ({ clientesIndividuales, clientesCorporativos, seguimientos, filtrosRegion }),
+    [clientesIndividuales, clientesCorporativos, seguimientos, filtrosRegion]
   );
 
   const resumen = resumenCrecimientoGrupo(datos, periodo);

@@ -12,6 +12,7 @@ import { campanasPorNegocio } from "./mock/campanas";
 import { clientesIndividualesPorNegocio, corporativosPorNegocio } from "./mock/clientes";
 import { festividadAlcanzaNegocio, proximaFecha } from "./mock/festividades";
 import { proximosCumpleanosDe } from "./seguimiento-helpers";
+import { clientesParaCumpleanos } from "./region-cumpleanos";
 import { BASE_DATE } from "./mock/seed";
 import { Campana } from "./types";
 
@@ -42,7 +43,7 @@ export function construirContextoDatos(
   const clientesDelNegocio = clientesIndividualesPorNegocio(datos.clientesIndividuales, negocioId);
   const totalIndividuales = clientesDelNegocio.length;
   const totalCorporativos = corporativosPorNegocio(datos.clientesCorporativos, negocioId).length;
-  const proximos7dias = proximosCumpleanosDe(clientesDelNegocio, BASE_DATE, 7).length;
+  const proximos7dias = proximosCumpleanosDe(clientesParaCumpleanos(datos.clientesIndividuales, negocioId, datos.filtrosRegion), BASE_DATE, 7).length;
 
   const festividadesProximas = festividadesTodas
     .filter((f) => festividadAlcanzaNegocio(f, negocioId))

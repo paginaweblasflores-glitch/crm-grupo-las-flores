@@ -4,13 +4,11 @@ import { useState } from "react";
 import { X, User, Building2 } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { DISTRITOS_AYACUCHO, DEPARTAMENTOS_PERU, PROVINCIAS_AYACUCHO } from "@/lib/mock/nombres";
-import { ClienteIndividual, ClienteCorporativo, NegocioId, Genero } from "@/lib/types";
+import { ClienteIndividual, ClienteCorporativo, NegocioId } from "@/lib/types";
 import {
   requerido, celularPeru, emailOpcional, fechaPasada, limitarDigitos,
   rucPeru, soloLetras, nombrePersona, Errores,
 } from "@/lib/validacion";
-
-const GENEROS: Genero[] = ["Femenino", "Masculino"];
 
 export function NuevoClienteForm({
   negocioId, registradoPor, celularExiste, individualDuplicado, onGuardarIndividual, onGuardarCorporativo, onCancelar,
@@ -160,7 +158,6 @@ function FormIndividual({
   const [celular, setCelular] = useState(editar?.celular ?? "");
   const [email, setEmail] = useState(editar?.email ?? "");
   const [fechaNacimiento, setFechaNacimiento] = useState(editar?.fechaNacimiento ?? "");
-  const [genero, setGenero] = useState<Genero | "">(editar?.genero ?? "Masculino");
   const ubicacion = useUbicacion(editar);
   const [aceptaComunicaciones, setAceptaComunicaciones] = useState(editar?.aceptaComunicaciones ?? true);
   const [errores, setErrores] = useState<Errores>({});
@@ -217,7 +214,6 @@ function FormIndividual({
       provincia: ubicacion.provincia,
       distrito: ubicacion.distrito,
       email: email.trim() || undefined,
-      genero: genero || undefined,
       aceptaComunicaciones,
     });
   }
@@ -247,11 +243,6 @@ function FormIndividual({
 
       <Campo label="Fecha de nacimiento" requerido error={errores.fechaNacimiento}>
         <input type="date" value={fechaNacimiento} onChange={(e) => setFechaNacimiento(e.target.value)} className="input" />
-      </Campo>
-      <Campo label="Género" requerido>
-        <select value={genero} onChange={(e) => setGenero(e.target.value as Genero)} className="input bg-white">
-          {GENEROS.map((g) => <option key={g} value={g}>{g}</option>)}
-        </select>
       </Campo>
 
       <CamposUbicacion {...ubicacion} errores={errores} />

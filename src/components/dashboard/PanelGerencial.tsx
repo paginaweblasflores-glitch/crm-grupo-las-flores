@@ -11,6 +11,7 @@ import { useData } from "@/lib/data-context";
 import { NEGOCIOS, getNegocio } from "@/lib/mock/negocios";
 import { clientesIndividualesPorNegocio, corporativosPorNegocio } from "@/lib/mock/clientes";
 import { proximosCumpleanosDe } from "@/lib/seguimiento-helpers";
+import { clientesParaCumpleanos } from "@/lib/region-cumpleanos";
 import { BASE_DATE } from "@/lib/mock/seed";
 import {
   clientesPorTipoPeriodo, serieClientesPorPeriodo,
@@ -45,10 +46,10 @@ export function PanelGerencial() {
   const [periodo, setPeriodo] = useState<Periodo>("semana");
   const esTodas = negocio.id === "todas";
   const negociosOperando = NEGOCIOS.filter((n) => n.operando);
-  const { clientesIndividuales, clientesCorporativos, seguimientos } = useData();
+  const { clientesIndividuales, clientesCorporativos, seguimientos, filtrosRegion } = useData();
   const datos = useMemo(
-    () => ({ clientesIndividuales, clientesCorporativos, seguimientos }),
-    [clientesIndividuales, clientesCorporativos, seguimientos]
+    () => ({ clientesIndividuales, clientesCorporativos, seguimientos, filtrosRegion }),
+    [clientesIndividuales, clientesCorporativos, seguimientos, filtrosRegion]
   );
 
   // Lista de asesores comerciales según el filtro principal activo (Topbar)
@@ -161,7 +162,7 @@ export function PanelGerencial() {
   // rodante de 12 meses — mismo criterio que "mes" acá abajo y que usa
   // Directorio, para que "Anual" signifique lo mismo en toda la página.
   const vistaFidelizacion = periodo === "anio" ? String(BASE_DATE.getFullYear()) : mesActual;
-  const cumpleanosDelNegocio = proximosCumpleanosDe(clientesIndividualesPorNegocio(clientesIndividuales, negocio.id), BASE_DATE, 30).length;
+  const cumpleanosDelNegocio = proximosCumpleanosDe(clientesParaCumpleanos(clientesIndividuales, negocio.id, filtrosRegion), BASE_DATE, 30).length;
   // Las 3 tarjetas de cumpleaños solo se muestran en Mensual/Anual (ver más
   // abajo) — en Diario/Semanal no hay nada que mostrar en esta sección, así
   // que el título tampoco se muestra (sin esto quedaría flotando sin nada

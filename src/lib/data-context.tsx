@@ -18,7 +18,7 @@
 import { createContext, useContext, useCallback, useEffect, useState, ReactNode } from "react";
 import {
   UsuarioNuevo, UsuarioPatch, ClienteIndividual, ClienteCorporativo, Campana, Festividad, SeguimientoCumple,
-  Mensaje, NegocioId,
+  Mensaje, NegocioId, FiltroRegionCumple,
 } from "./types";
 import {
   cargarTodo, type DatosApp, type ConfigSaludoRow, type AprobacionMesRow,
@@ -28,7 +28,7 @@ import {
   dbCrearCampana, dbActualizarCampana, dbEliminarCampana,
   dbCrearFestividad, dbActualizarFestividad, dbEliminarFestividad,
   dbCrearSeguimiento, dbActualizarSeguimiento,
-  dbGuardarConfigSaludo, dbAprobarMes, dbCrearMensaje,
+  dbGuardarConfigSaludo, dbAprobarMes, dbCrearMensaje, dbGuardarFiltroRegion, mapFiltroRegion,
   suscribirCambios, type CambioRealtime,
   mapUsuario, mapClienteIndividual, mapClienteCorporativo, mapCampana, mapFestividad, mapSeguimiento, mapMensaje,
 } from "./db";
@@ -104,6 +104,14 @@ function aplicarCambioRealtime(d: DatosApp, c: CambioRealtime): DatosApp {
       const fila: ConfigSaludoRow = { negocioId, mensaje: c.nueva.mensaje as string, hora: c.nueva.hora as string };
       return { ...d, configsSaludo: [...sinEsta, fila] };
     }
+    case "filtro_region_cumpleanos": {
+      const base = c.nueva ?? c.vieja;
+      const negocioId = base?.negocio_id as NegocioId | undefined;
+      if (!negocioId) return d;
+      const sinEsta = d.filtrosRegion.filter((x) => x.negocioId !== negocioId);
+      if (c.tipo === "DELETE" || !c.nueva) return { ...d, filtrosRegion: sinEsta };
+      return { ...d, filtrosRegion: [...sinEsta, mapFiltroRegion(c.nueva)] };
+    }
     case "mensajes": {
       const id = idDe(c.vieja);
       if (c.tipo === "DELETE") return id ? { ...d, mensajes: d.mensajes.filter((x) => x.id !== id) } : d;
@@ -162,6 +170,7 @@ interface DataContextValue extends DatosApp {
 
   guardarConfigSaludo: (negocioId: NegocioId, mensaje: string, hora: string) => Promise<void>;
   aprobarMes: (negocioId: NegocioId, anio: number, mes: number) => Promise<void>;
+  guardarFiltroRegion: (f: FiltroRegionCumple) => Promise<void>;
 
   crearMensaje: (m: {
     negocioId: NegocioId; clienteId: string; clienteTipo: Mensaje["clienteTipo"];
@@ -174,7 +183,7 @@ const DataContext = createContext<DataContextValue | null>(null);
 const VACIO: DatosApp = {
   negocios: [], usuarios: [], clientesIndividuales: [], clientesCorporativos: [],
   campanas: [], festividades: [], seguimientos: [], configsSaludo: [], aprobaciones: [],
-  mensajes: [],
+  mensajes: [], filtrosRegion: [],
 };
 
 export function DataProvider({ children }: { children: ReactNode }) {
@@ -290,6 +299,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       return { ...d, configsSaludo: [...sinEsta, fila] };
     });
   }, []);
+  const guardarFiltroRegion = useCallback(async (f: FiltroRegionCumple) => {
+    await dbGuardarFiltroRegion(f);
+    setDatos((d) => ({ ...d, filtrosRegion: [...d.filtrosRegion.filter((x) => x.negocioId !== f.negocioId), f] }));
+  }, []);
   const aprobarMes = useCallback(async (negocioId: NegocioId, anio: number, mes: number) => {
     // Un solo reloj para la fila de Supabase y el estado local optimista —
     // ver comentario de dbAprobarMes.
@@ -324,7 +337,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     crearCampana, actualizarCampana, eliminarCampana,
     crearFestividad, actualizarFestividad, eliminarFestividad,
     crearSeguimiento, actualizarSeguimiento,
-    guardarConfigSaludo, aprobarMes,
+    guardarConfigSaludo, aprobarMes, guardarFiltroRegion,
     crearMensaje,
   };
 

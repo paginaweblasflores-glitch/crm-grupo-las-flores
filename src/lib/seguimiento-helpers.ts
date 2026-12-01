@@ -4,9 +4,9 @@
 // este mes ya aparece en el seguimiento con el saludo automático "armado"
 // (plantilla + hora general), sin que nadie tenga que configurarlo a mano.
 
-import { ClienteIndividual, SeguimientoCumple, NegocioId } from "./types";
+import { ClienteIndividual, SeguimientoCumple, NegocioId, FiltroRegionCumple } from "./types";
 import { BASE_DATE } from "./mock/seed";
-import { clientesIndividualesPorNegocio } from "./mock/clientes";
+import { clientesParaCumpleanos } from "./region-cumpleanos";
 import { seguimientosPorNegocio } from "./mock/seguimiento";
 
 export function mesDe(fechaISO: string): number {
@@ -89,9 +89,11 @@ export function clientesPorDia(clientes: ClienteIndividual[], mes: number, dia: 
 export function pendientesDeSaludarDe(
   clientesIndividuales: ClienteIndividual[],
   seguimientosReales: SeguimientoCumple[],
-  negocioId: NegocioId
+  negocioId: NegocioId,
+  filtrosRegion: FiltroRegionCumple[]
 ): { cliente: ClienteIndividual; diffDias: number }[] {
-  const clientes = clientesIndividualesPorNegocio(clientesIndividuales, negocioId);
+  // Solo los clientes de las regiones elegidas (por defecto, Ayacucho).
+  const clientes = clientesParaCumpleanos(clientesIndividuales, negocioId, filtrosRegion);
   const hoy = proximosCumpleanosDe(clientes, BASE_DATE, 0);
   const proximos = proximosCumpleanosDe(clientes, BASE_DATE, 10).filter((p) => p.diffDias > 0);
   const seguimientos = seguimientosConNuevos(seguimientosPorNegocio(seguimientosReales, negocioId), clientes, negocioId);

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Gift, MessageCircle, CheckCircle2, Settings2, Pencil, RotateCcw, ChevronLeft, ChevronRight, Clock, Lock } from "lucide-react";
+import { Gift, MessageCircle, CheckCircle2, Settings2, Pencil, RotateCcw, ChevronLeft, ChevronRight, Clock, Lock, MapPin } from "lucide-react";
 import { useApp } from "@/lib/app-context";
 import { puedeAutorizar } from "@/lib/permissions";
 import { Topbar } from "@/components/layout/Topbar";
@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Table, Thead, Th, Tr, Td } from "@/components/ui/Table";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { seguimientosPorNegocio } from "@/lib/mock/seguimiento";
-import { clientesIndividualesPorNegocio } from "@/lib/mock/clientes";
+import { clientesParaCumpleanos, filtroRegionDe, describirFiltroRegion } from "@/lib/region-cumpleanos";
 import { BASE_DATE } from "@/lib/mock/seed";
 import { resumenCumpleanosMes } from "@/lib/metrics";
 import { useData } from "@/lib/data-context";
@@ -63,7 +63,7 @@ export default function CumpleanosPage() {
   const { usuario, negocio } = useApp();
   const router = useRouter();
   const {
-    clientesIndividuales, clientesCorporativos, seguimientos: seguimientosReales, configsSaludo, aprobaciones, listo: datosListos,
+    clientesIndividuales, clientesCorporativos, seguimientos: seguimientosReales, configsSaludo, aprobaciones, filtrosRegion, listo: datosListos,
     crearSeguimiento, actualizarSeguimiento, guardarConfigSaludo, aprobarMes, crearMensaje,
   } = useData();
 
@@ -89,10 +89,19 @@ export default function CumpleanosPage() {
     );
   }
 
-  const todosLosClientes = clientesIndividualesPorNegocio(clientesIndividuales, negocio.id);
+  // Solo los clientes de las regiones elegidas para este negocio (por
+  // defecto, Ayacucho; sin región registrada cuenta como Ayacucho) — ver
+  // lib/region-cumpleanos.ts. Todo lo de esta página sale de esta lista.
+  const filtroRegion = filtroRegionDe(filtrosRegion, negocio.id);
+  const todosLosClientes = clientesParaCumpleanos(clientesIndividuales, negocio.id, filtrosRegion);
+  const idsEnRegion = new Set(todosLosClientes.map((c) => c.id));
   const hoy = proximosCumpleanosDe(todosLosClientes, BASE_DATE, 0);
   const proximos = proximosCumpleanosDe(todosLosClientes, BASE_DATE, 10).filter((p) => p.diffDias > 0);
-  const seguimientos = seguimientosConNuevos(seguimientosPorNegocio(seguimientosReales, negocio.id), todosLosClientes, negocio.id);
+  // Un seguimiento ya ENVIADO se conserva aunque el cliente quede fuera de la
+  // región (es historia); uno pendiente de un cliente fuera de la región se
+  // descarta — así el saludo automático nunca le escribe.
+  const seguimientos = seguimientosConNuevos(seguimientosPorNegocio(seguimientosReales, negocio.id), todosLosClientes, negocio.id)
+    .filter((s) => s.clienteTipo !== "individual" || s.saludoEnviado || idsEnRegion.has(s.clienteId));
   // "Próximos cumpleaños" es una lista de ACCIÓN ("a quién todavía le falta
   // el saludo") — a quien ya se le mandó no le queda nada pendiente ahí, su
   // historia sigue en "Seguimiento" (más abajo), no duplicada acá. Los
@@ -100,8 +109,8 @@ export default function CumpleanosPage() {
   // todos por igual (hoy/proximos, sin filtrar) — son un dato informativo,
   // no una lista de pendientes. Misma función que usa /cumpleanos/proximos
   // (la lista completa) — acá solo se muestran los primeros, ver más abajo.
-  const pendientesDeSaludar = pendientesDeSaludarDe(clientesIndividuales, seguimientosReales, negocio.id);
-  const resumenMes = resumenCumpleanosMes({ clientesIndividuales, clientesCorporativos, seguimientos: seguimientosReales }, negocio.id);
+  const pendientesDeSaludar = pendientesDeSaludarDe(clientesIndividuales, seguimientosReales, negocio.id, filtrosRegion);
+  const resumenMes = resumenCumpleanosMes({ clientesIndividuales, clientesCorporativos, seguimientos: seguimientosReales, filtrosRegion }, negocio.id);
 
   const config: ConfigSaludo = configsSaludo.find((c) => c.negocioId === negocio.id)
     ?? { mensaje: PLANTILLA_CUMPLEANOS_DEFECTO, hora: HORA_ENVIO_DEFECTO };
@@ -131,6 +140,19 @@ export default function CumpleanosPage() {
           actualizarSeguimiento={actualizarSeguimiento}
           crearMensaje={crearMensaje}
         />
+
+        <div className="flex items-center gap-2 flex-wrap text-xs text-[var(--color-gris-medio)]">
+          <MapPin size={14} className="text-[var(--color-terracota)]" />
+          <span>
+            Clientes de: <span className="font-semibold text-[var(--color-gris)]">{describirFiltroRegion(filtroRegion)}</span>
+            {!filtroRegion.todas && " — los que no tienen región registrada cuentan como Ayacucho."}
+          </span>
+          {editable && (
+            <Link href="/configuracion" className="font-semibold text-[var(--color-terracota)] hover:underline">
+              Cambiar región
+            </Link>
+          )}
+        </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatTile label="Cumplen hoy" value={hoy.length} icon={<Gift size={18} />} tono="terracota" />

@@ -19,8 +19,11 @@
 //   crea/edita/elimina fechas — ese calendario es del grupo entero, no de
 //   un negocio — eso sigue siendo de Gerencial, igual que Usuarios. No
 //   entra a Estrategias.
-// - Configuración: exclusivo de Gerencial — ve su propia contraseña (Mi
-//   Perfil) y las dos integraciones (WhatsApp Business API / API de IA).
+// - Configuración: Gerencial lo ve completo — su propia contraseña (Mi
+//   Perfil), la región de Cumpleaños de cada negocio y las dos
+//   integraciones (WhatsApp Business API / API de IA). Ventas entra con
+//   nivel "resumen": SOLO la región de Cumpleaños de su propio negocio
+//   (decisión de Joel: Ventas y Gerencia la pueden cambiar).
 //   Dirección y Ventas no administran su propia contraseña: Gerencial
 //   controla las cuentas de Ventas desde Usuarios (ver, editar y cambiar
 //   la contraseña de cualquiera), y Dirección no tiene ningún módulo de
@@ -73,7 +76,7 @@ export const PERMISOS: Record<RolTipo, Record<ModuloId, NivelAcceso>> = {
     mensajeria: "completo",
     usuarios: "no",
     diasFestivos: "resumen",
-    configuracion: "no",
+    configuracion: "resumen", // solo la región de Cumpleaños de su negocio
   },
   // Administración: entre Gerencial y Ventas — pero de alcance MUY angosto,
   // a propósito. No opera nada (no registra clientes, no manda mensajes, no
