@@ -56,3 +56,6 @@ capacitacion/
 
 # contraseñas de prueba que Joel deja para que Claude pruebe en localhost: nunca al repositorio
 credenciales-prueba.md
+
+# prompt para generar el banner con ChatGPT (nota de trabajo, no es parte del sistema)
+banner-whatsapp/PROMPT-CHATGPT.md
