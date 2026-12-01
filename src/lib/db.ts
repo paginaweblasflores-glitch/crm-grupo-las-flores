@@ -107,12 +107,14 @@ export function mapClienteCorporativo(r: Record<string, unknown>): ClienteCorpor
     numero: r.numero as number,
     fechaRegistro: r.fecha_registro as string,
     creadoEn: (r.creado_en as string) ?? undefined,
-    razonSocial: capitalizarRazonSocial(r.razon_social as string),
-    ruc: r.ruc as string,
-    direccion: r.direccion as string,
+    // Opcionales (pueden venir NULL) — en la app, "sin dato" es texto vacío.
+    razonSocial: capitalizarRazonSocial((r.razon_social as string | null) ?? ""),
+    ruc: (r.ruc as string | null) ?? "",
+    direccion: (r.direccion as string | null) ?? "",
     celular: r.celular as string,
     fechaAniversario: (r.fecha_aniversario as string) ?? "",
-    nombreRepresentante: capitalizar(r.nombre_representante as string),
+    // Puede ser una persona o una empresa: respeta S.A.C., E.I.R.L., etc.
+    nombreRepresentante: capitalizarRazonSocial(r.nombre_representante as string),
     cargoRepresentante: r.cargo_representante as string,
     departamento: r.departamento as string,
     provincia: r.provincia as string,
@@ -362,8 +364,10 @@ export async function dbCrearClienteIndividual(c: ClienteIndividual): Promise<Cl
 
 export async function dbCrearClienteCorporativo(c: ClienteCorporativo): Promise<ClienteCorporativo> {
   const { data, error } = await supabase.from("clientes_corporativos").insert({
-    negocio_id: c.negocioId, numero: c.numero, fecha_registro: c.fechaRegistro, razon_social: c.razonSocial,
-    ruc: c.ruc, direccion: c.direccion, celular: c.celular, fecha_aniversario: c.fechaAniversario || null,
+    // Vacío → NULL: así varios corporativos sin RUC todavía no chocan con el
+    // RUC único (ver corporativos_datos_opcionales.sql).
+    negocio_id: c.negocioId, numero: c.numero, fecha_registro: c.fechaRegistro, razon_social: c.razonSocial || null,
+    ruc: c.ruc || null, direccion: c.direccion || null, celular: c.celular, fecha_aniversario: c.fechaAniversario || null,
     nombre_representante: c.nombreRepresentante, cargo_representante: c.cargoRepresentante,
     departamento: c.departamento, provincia: c.provincia, distrito: c.distrito,
     registrado_por: c.registradoPor ?? null, acepta_comunicaciones: c.aceptaComunicaciones ?? true,
@@ -397,9 +401,9 @@ export async function dbEliminarClienteIndividual(id: string): Promise<void> {
 
 export async function dbActualizarClienteCorporativo(id: string, patch: Partial<ClienteCorporativo>): Promise<void> {
   const row: Record<string, unknown> = {};
-  if (patch.razonSocial !== undefined) row.razon_social = patch.razonSocial;
-  if (patch.ruc !== undefined) row.ruc = patch.ruc;
-  if (patch.direccion !== undefined) row.direccion = patch.direccion;
+  if (patch.razonSocial !== undefined) row.razon_social = patch.razonSocial || null;
+  if (patch.ruc !== undefined) row.ruc = patch.ruc || null;
+  if (patch.direccion !== undefined) row.direccion = patch.direccion || null;
   if (patch.celular !== undefined) row.celular = patch.celular;
   if (patch.fechaAniversario !== undefined) row.fecha_aniversario = patch.fechaAniversario || null;
   if (patch.nombreRepresentante !== undefined) row.nombre_representante = patch.nombreRepresentante;

@@ -5,6 +5,7 @@ import { seguimientosPorNegocio, resumenCumpleanosHistoricoMes } from "./mock/se
 import { esDeEsteMes } from "./seguimiento-helpers";
 import { clientesParaCumpleanos } from "./region-cumpleanos";
 import { NEGOCIOS } from "./mock/negocios";
+import { nombreCorporativo } from "./types";
 
 // Paquete de datos vivos (Supabase, vía useData()) que necesita casi toda
 // función de este archivo — se pasa explícito en vez de leerlo de un
@@ -57,7 +58,7 @@ export function actividadReciente(datos: DatosMetricas, negocioId: NegocioId, n 
   const clientesCorp: ActividadItem[] = corporativosPorNegocio(datos.clientesCorporativos, negocioId).map((c) => ({
     id: c.id,
     tipo: "cliente",
-    titulo: `Nuevo cliente: ${c.razonSocial}`,
+    titulo: `Nuevo cliente: ${nombreCorporativo(c)}`,
     detalle: "Corporativo",
     fecha: c.fechaRegistro,
   }));

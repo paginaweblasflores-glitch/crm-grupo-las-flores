@@ -22,6 +22,7 @@ import { requerido, Errores } from "@/lib/validacion";
 import { Campana, NegocioId } from "@/lib/types";
 import { enlaceWhatsApp } from "@/lib/whatsapp";
 import { Select } from "@/components/ui/Select";
+import { nombreCorporativo } from "@/lib/types";
 
 const PUBLICO_LABEL: Record<string, string> = { todos: "Todos los clientes", natural: "Clientes naturales", corporativo: "Clientes corporativos" };
 
@@ -102,7 +103,7 @@ function CampanasInner() {
   const clientesPorId = useMemo(() => {
     const mapa = new Map<string, ClienteResuelto>();
     clientesIndividuales.forEach((c) => mapa.set(c.id, { nombre: `${c.nombres} ${c.apellidos}`.trim(), celular: c.celular, tipo: "Natural", negocioId: c.negocioId }));
-    clientesCorporativos.forEach((c) => mapa.set(c.id, { nombre: c.razonSocial, celular: c.celular, tipo: "Corporativo", negocioId: c.negocioId }));
+    clientesCorporativos.forEach((c) => mapa.set(c.id, { nombre: nombreCorporativo(c), celular: c.celular, tipo: "Corporativo", negocioId: c.negocioId }));
     return mapa;
   }, [clientesIndividuales, clientesCorporativos]);
 

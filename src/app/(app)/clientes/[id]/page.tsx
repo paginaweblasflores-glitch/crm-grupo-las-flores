@@ -11,6 +11,7 @@ import { procedenciaDe } from "@/lib/formato";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useData } from "@/lib/data-context";
 import { Usuario } from "@/lib/types";
+import { nombreCorporativo } from "@/lib/types";
 
 export default function ClienteDetallePage(props: PageProps<"/clientes/[id]">) {
   const { id } = use(props.params);
@@ -142,7 +143,7 @@ function FichaCorporativa({
 
   return (
     <>
-      <Topbar titulo={cliente.razonSocial} descripcion="Ficha del cliente corporativo" />
+      <Topbar titulo={nombreCorporativo(cliente)} descripcion="Ficha del cliente corporativo" />
       <main className="flex-1 p-8 animate-fade-in space-y-6">
         <BotonVolver onVolver={onVolver} />
 
@@ -152,8 +153,8 @@ function FichaCorporativa({
               <Building2 size={20} />
             </div>
             <div className="min-w-0">
-              <p className="font-semibold text-[var(--color-gris)] truncate">{cliente.razonSocial}</p>
-              <p className="text-xs text-[var(--color-gris-medio)]">RUC {cliente.ruc}</p>
+              <p className="font-semibold text-[var(--color-gris)] truncate">{nombreCorporativo(cliente)}</p>
+              <p className="text-xs text-[var(--color-gris-medio)]">{cliente.ruc ? `RUC ${cliente.ruc}` : "RUC pendiente"}</p>
             </div>
           </div>
 
@@ -168,7 +169,7 @@ function FichaCorporativa({
               <Briefcase size={15} className="text-[var(--color-gris-medio)] shrink-0" /> {cliente.cargoRepresentante}
             </div>
             <div className="flex items-center gap-2.5 text-[var(--color-gris)]">
-              <MapPin size={15} className="text-[var(--color-gris-medio)] shrink-0" /> {cliente.direccion}
+              <MapPin size={15} className="text-[var(--color-gris-medio)] shrink-0" /> {cliente.direccion || "Dirección pendiente"}
             </div>
             <div className="flex items-center gap-2.5 text-[var(--color-gris)]">
               <MapPin size={15} className="text-[var(--color-gris-medio)] shrink-0" /> {procedencia}

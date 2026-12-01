@@ -98,6 +98,13 @@ export interface FiltroRegionCumple {
   departamentos: string[]; // si todas = false: solo los de estas regiones
 }
 
+// Nombre para mostrar de un cliente corporativo: la razón social si ya se
+// registró; si no (es opcional, Ventas la completa después), el nombre del
+// representante o empresa, que siempre es obligatorio.
+export function nombreCorporativo(c: { razonSocial: string; nombreRepresentante: string }): string {
+  return c.razonSocial.trim() || c.nombreRepresentante;
+}
+
 // --- Clientes corporativos (hoja "BASE DE DATOS CORPORATIVO") --------------
 export interface ClienteCorporativo {
   id: string;

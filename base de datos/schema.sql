@@ -127,9 +127,12 @@ create table clientes_corporativos (
   negocio_id text not null references negocios(id),
   numero integer not null,
   fecha_registro date not null default current_date,
-  razon_social text not null,
-  ruc text not null unique,
-  direccion text not null,
+  -- Razón social, RUC y dirección son opcionales: Ventas registra con el
+  -- nombre del representante o empresa + celular y los completa después.
+  -- El RUC sigue siendo único cuando existe (varios NULL no chocan).
+  razon_social text,
+  ruc text unique,
+  direccion text,
   celular text not null unique,           -- del representante: es a quien Ventas contacta
   fecha_aniversario date,
   nombre_representante text not null,

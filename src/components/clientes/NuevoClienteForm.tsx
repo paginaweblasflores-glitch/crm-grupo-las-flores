@@ -282,13 +282,14 @@ function FormCorporativo({
 
   function validar(): Errores {
     const err: Errores = {};
-    const eRazon = requerido(razonSocial, "La razón social");
-    if (eRazon) err.razonSocial = eRazon;
-    const eRuc = rucPeru(ruc);
+    // Razón social, RUC y dirección son opcionales (pedido de Ventas: se
+    // completan después, editando el cliente). El RUC, si se escribe, sí
+    // tiene que ser válido.
+    const eRuc = ruc ? rucPeru(ruc) : null;
     if (eRuc) err.ruc = eRuc;
-    const eDireccion = requerido(direccion, "La dirección");
-    if (eDireccion) err.direccion = eDireccion;
-    const eRepresentante = nombrePersona(nombreRepresentante, "El nombre del representante");
+    // Puede ser una persona o una empresa ("Inversiones 3R S.A.C."), así que
+    // acepta números y puntuación — solo no puede quedar vacío.
+    const eRepresentante = requerido(nombreRepresentante, "El nombre del representante o empresa");
     if (eRepresentante) err.nombreRepresentante = eRepresentante;
     const eCelular = celularPeru(celular);
     if (eCelular) err.celular = eCelular;
@@ -327,18 +328,18 @@ function FormCorporativo({
 
   return (
     <form onSubmit={guardar} noValidate className="grid sm:grid-cols-2 gap-3">
-      <Campo label="Razón social" requerido error={errores.razonSocial}>
-        <input value={razonSocial} onChange={(e) => setRazonSocial(e.target.value)} className="input" />
+      <Campo label="Razón social (opcional)" error={errores.razonSocial}>
+        <input value={razonSocial} onChange={(e) => setRazonSocial(e.target.value)} placeholder="Se puede completar después" className="input" />
       </Campo>
-      <Campo label="RUC" requerido error={errores.ruc}>
-        <input value={ruc} onChange={(e) => setRuc(limitarDigitos(e.target.value, 11))} maxLength={11} inputMode="numeric" className="input" />
+      <Campo label="RUC (opcional)" error={errores.ruc}>
+        <input value={ruc} onChange={(e) => setRuc(limitarDigitos(e.target.value, 11))} maxLength={11} inputMode="numeric" placeholder="Se puede completar después" className="input" />
       </Campo>
 
-      <Campo label="Dirección" requerido error={errores.direccion}>
-        <input value={direccion} onChange={(e) => setDireccion(e.target.value)} className="input" />
+      <Campo label="Dirección (opcional)" error={errores.direccion}>
+        <input value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Se puede completar después" className="input" />
       </Campo>
-      <Campo label="Nombre del representante" requerido error={errores.nombreRepresentante}>
-        <input value={nombreRepresentante} onChange={(e) => setNombreRepresentante(soloLetras(e.target.value))} className="input" />
+      <Campo label="Nombre del representante o empresa" requerido error={errores.nombreRepresentante}>
+        <input value={nombreRepresentante} onChange={(e) => setNombreRepresentante(e.target.value)} className="input" />
       </Campo>
 
       <Campo label="Cargo del representante">

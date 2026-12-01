@@ -27,6 +27,7 @@ import { DonutChart } from "@/components/charts/DonutChart";
 import { EstadisticasVendedores } from "@/components/dashboard/EstadisticasVendedores";
 import { ComparativoCrecimientoPorNegocio, ComparativoFidelizacionPorNegocio } from "@/components/dashboard/ComparativosNegocio";
 import { tiempoRelativoOFecha, procedenciaDe } from "@/lib/formato";
+import { nombreCorporativo } from "@/lib/types";
 
 function origenLabel(origen: string): string {
   if (origen === "corporativo") return "Convenio corporativo"; // etiqueta sintética — ClienteCorporativo no tiene campo origen propio
@@ -83,9 +84,9 @@ export function PanelGerencial() {
 
       const corporativos = corporativosPorNegocio(clientesCorporativos, v.negocioId).filter((c) => matchVendedor(c.registradoPor)).map((c) => ({
         id: c.id,
-        nombre: c.razonSocial,
+        nombre: nombreCorporativo(c),
         tipo: "Corporativo" as const,
-        documento: `RUC ${c.ruc}`,
+        documento: c.ruc ? `RUC ${c.ruc}` : "RUC pendiente",
         celular: c.celular,
         fechaRegistro: c.fechaRegistro,
         creadoEn: c.creadoEn,

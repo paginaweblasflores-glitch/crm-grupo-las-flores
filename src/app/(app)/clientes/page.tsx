@@ -17,6 +17,7 @@ import { ModalConfirmar } from "@/components/ui/ModalConfirmar";
 import { enlaceWhatsApp } from "@/lib/whatsapp";
 import { valorOGuion } from "@/lib/formato";
 import { ClienteIndividual, ClienteCorporativo } from "@/lib/types";
+import { nombreCorporativo } from "@/lib/types";
 
 export default function ClientesPage() {
   const { usuario, negocio } = useApp();
@@ -65,7 +66,7 @@ export default function ClientesPage() {
     const q = busqueda.trim().toLowerCase();
     if (!q) return corporativos;
     return corporativos.filter((c) =>
-      `${c.razonSocial} ${c.ruc} ${c.celular} ${c.distrito} ${c.registradoPor ?? ""}`.toLowerCase().includes(q)
+      `${c.razonSocial} ${c.nombreRepresentante} ${c.ruc} ${c.celular} ${c.distrito} ${c.registradoPor ?? ""}`.toLowerCase().includes(q)
     );
   }, [corporativos, busqueda]);
 
@@ -284,9 +285,9 @@ export default function ClientesPage() {
               <tbody className="uppercase">
                 {corporativosPagina.map((c) => (
                   <Tr key={c.id}>
-                    <Td className="font-medium">{c.razonSocial}</Td>
-                    <Td>{c.ruc}</Td>
-                    <Td>{c.direccion}</Td>
+                    <Td className="font-medium">{nombreCorporativo(c)}</Td>
+                    <Td>{c.ruc || <span className="text-[var(--color-gris-claro)]">—</span>}</Td>
+                    <Td>{c.direccion || <span className="text-[var(--color-gris-claro)]">—</span>}</Td>
                     <Td>{c.nombreRepresentante}</Td>
                     <Td>{c.cargoRepresentante}</Td>
                     <Td>{c.celular}</Td>
@@ -344,7 +345,7 @@ export default function ClientesPage() {
       {eliminandoCorporativo && (
         <ModalConfirmar
           titulo="Eliminar cliente"
-          mensaje={`¿Eliminar a ${eliminandoCorporativo.razonSocial}? Esto no se puede deshacer.`}
+          mensaje={`¿Eliminar a ${nombreCorporativo(eliminandoCorporativo)}? Esto no se puede deshacer.`}
           textoConfirmar="Eliminar"
           onCancelar={() => setEliminandoCorporativo(null)}
           onConfirmar={() => { void eliminarClienteCorporativo(eliminandoCorporativo.id); setEliminandoCorporativo(null); }}

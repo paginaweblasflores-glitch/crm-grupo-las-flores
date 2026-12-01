@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { BarChartSerie } from "@/components/charts/BarChartSerie";
 import { procedenciaDe } from "@/lib/formato";
+import { nombreCorporativo } from "@/lib/types";
 
 interface ClienteRegistrado {
   id: string;
@@ -127,7 +128,7 @@ export function EstadisticasVendedores({
           })),
           ...clientesCorp.map((c) => ({
             id: c.id,
-            nombre: c.razonSocial,
+            nombre: nombreCorporativo(c),
             tipo: "Corporativo" as const,
             fechaRegistro: c.fechaRegistro,
             creadoEn: c.creadoEn,
