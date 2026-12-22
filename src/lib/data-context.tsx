@@ -21,7 +21,7 @@ import {
   Mensaje, NegocioId, FiltroRegionCumple,
 } from "./types";
 import {
-  cargarTodo, type DatosApp, type ConfigSaludoRow, type AprobacionMesRow,
+  cargarTodo, cargarUsuarios, type DatosApp, type ConfigSaludoRow, type AprobacionMesRow,
   dbCrearUsuario, dbActualizarUsuario, dbEliminarUsuario,
   dbCrearClienteIndividual, dbActualizarClienteIndividual, dbEliminarClienteIndividual,
   dbCrearClienteCorporativo, dbActualizarClienteCorporativo, dbEliminarClienteCorporativo,
@@ -142,7 +142,13 @@ function aplicarCambioRealtime(d: DatosApp, c: CambioRealtime): DatosApp {
   }
 }
 interface DataContextValue extends DatosApp {
+  // `listo` = todos los datos cargados. `usuariosListos` = al menos las
+  // cuentas (basta para el ingreso y para armar el menú).
   listo: boolean;
+  usuariosListos: boolean;
+  // Lo llama AppProvider: true con sesión iniciada (carga los datos), false
+  // al cerrar sesión (los borra de la memoria del navegador).
+  activarDatos: (activo: boolean) => void;
   error: string | null;
   recargar: () => void;
 
@@ -189,20 +195,42 @@ const VACIO: DatosApp = {
 export function DataProvider({ children }: { children: ReactNode }) {
   const [datos, setDatos] = useState<DatosApp>(VACIO);
   const [listo, setListo] = useState(false);
+  const [usuariosListos, setUsuariosListos] = useState(false);
+  const [activo, setActivo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
 
+  // Las cuentas primero: es liviano y es lo único que necesita el ingreso.
   useEffect(() => {
+    let cancelado = false;
+    cargarUsuarios()
+      .then((usuarios) => {
+        if (cancelado) return;
+        setDatos((d) => (d.usuarios.length ? d : { ...d, usuarios }));
+        setUsuariosListos(true);
+      })
+      .catch((e: Error) => { if (!cancelado) { setError(e.message); setUsuariosListos(true); } });
+    return () => { cancelado = true; };
+  }, [intento]);
+
+  // El resto (clientes, campañas, etc.) solo con sesión iniciada.
+  useEffect(() => {
+    if (!activo) {
+      setListo(false);
+      setDatos((d) => ({ ...VACIO, usuarios: d.usuarios }));
+      return;
+    }
     let cancelado = false;
     setListo(false);
     setError(null);
     cargarTodo()
-      .then((d) => { if (!cancelado) { setDatos(d); setListo(true); } })
-      .catch((e: Error) => { if (!cancelado) { setError(e.message); setListo(true); } });
+      .then((d) => { if (!cancelado) { setDatos(d); setUsuariosListos(true); setListo(true); } })
+      .catch((e: Error) => { if (!cancelado) setError(e.message); });
     return () => { cancelado = true; };
-  }, [intento]);
+  }, [activo, intento]);
 
   const recargar = useCallback(() => setIntento((n) => n + 1), []);
+  const activarDatos = useCallback((v: boolean) => setActivo(v), []);
 
   // Se abre recién cuando la carga inicial terminó (evita que un evento que
   // llegue antes de tiempo se pierda al pisarlo cargarTodo). Se cierra y
@@ -331,6 +359,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
     listo,
     error,
     recargar,
+    usuariosListos,
+    activarDatos,
     crearUsuario, actualizarUsuario, eliminarUsuario,
     crearClienteIndividual, actualizarClienteIndividual, eliminarClienteIndividual,
     crearClienteCorporativo, actualizarClienteCorporativo, eliminarClienteCorporativo,

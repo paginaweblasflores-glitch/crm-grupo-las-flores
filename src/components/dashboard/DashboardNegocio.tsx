@@ -67,7 +67,7 @@ export function DashboardNegocio({ negocioId, operando }: { negocioId: NegocioId
           <h2 className="text-sm font-semibold text-[var(--color-gris)]">Crecimiento</h2>
           <p className="text-xs text-[var(--color-gris-medio)] mt-0.5">{negocioNombre} · {rangoDelPeriodo(periodo)}</p>
         </div>
-        <div className="flex bg-[var(--color-crema)] rounded-xl p-1 no-imprimir">
+        <div className="flex segmentado rounded-xl p-1 no-imprimir">
           {PERIODOS.map((p) => (
             <button
               key={p.value}
@@ -83,7 +83,7 @@ export function DashboardNegocio({ negocioId, operando }: { negocioId: NegocioId
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatTile
+        <StatTile destacado
           label="Clientes nuevos"
           value={clientesPeriodo.individuales}
           icon={<UserPlus size={18} />}
@@ -95,12 +95,12 @@ export function DashboardNegocio({ negocioId, operando }: { negocioId: NegocioId
           label="Clientes corporativos nuevos"
           value={clientesPeriodo.corporativos}
           icon={<Building2 size={18} />}
-          tono="azul"
+          tono="naranja"
           trend={cambioTexto(clientesPeriodo.corporativosCambio, periodo)}
           trendUp={(clientesPeriodo.corporativosCambio ?? 0) >= 0}
         />
-        <StatTile label="Clientes totales" value={totalClientes} icon={<Users size={18} />} tono="naranja" trend={negocioNombre} />
-        <StatTile label="Clientes corporativos" value={totalCorporativos} icon={<Building2 size={18} />} tono="azul" trend={`de ${totalClientes} clientes`} />
+        <StatTile label="Clientes totales" value={totalClientes} icon={<Users size={18} />} tono="azul" trend={negocioNombre} />
+        <StatTile label="Clientes corporativos" value={totalCorporativos} icon={<Building2 size={18} />} tono="naranja" trend={`de ${totalClientes} clientes`} />
       </div>
 
       {/* Un solo día no da para graficar una tendencia — mismo criterio que

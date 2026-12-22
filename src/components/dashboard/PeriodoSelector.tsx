@@ -7,7 +7,7 @@ export function PeriodoSelector({
 }: {
   periodo: Periodo; onChange: (p: Periodo) => void; variante?: "claro" | "oscuro";
 }) {
-  const contenedor = variante === "oscuro" ? "bg-white/10" : "bg-[var(--color-crema)]";
+  const contenedor = variante === "oscuro" ? "bg-white/10" : "segmentado";
   return (
     <div className={`flex ${contenedor} rounded-xl p-1 no-imprimir`}>
       {PERIODOS.map((p) => {

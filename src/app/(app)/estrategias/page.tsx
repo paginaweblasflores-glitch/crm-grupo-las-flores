@@ -109,14 +109,14 @@ function EstrategiasContenido({
       <Topbar titulo="Estrategias" descripcion={`${negocioNombre} · asistente para armar campañas e ideas a partir de tus datos`} />
       <main className="flex-1 p-8 animate-fade-in">
         <Card padding="p-0" className="flex flex-col overflow-hidden h-[calc(100vh-11rem)]">
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--color-gris-claro)]/30">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-borde">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-[var(--color-terracota)] text-white flex items-center justify-center shrink-0">
                 <Sparkles size={15} />
               </div>
               <div>
                 <p className="text-sm font-semibold text-[var(--color-gris)]">Asistente de Estrategias</p>
-                <p className="text-[11px] text-[var(--color-gris-medio)]">
+                <p className="text-xs text-[var(--color-gris-medio)]">
                   Conectado a Gemini — responde con IA real usando tus datos de {negocioNombre}
                 </p>
               </div>
@@ -168,7 +168,7 @@ function EstrategiasContenido({
                   className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-line ${
                     m.de === "usuario"
                       ? "bg-[var(--color-terracota)] text-white rounded-br-sm"
-                      : "bg-white text-[var(--color-gris)] rounded-bl-sm border border-[var(--color-gris-claro)]/40"
+                      : "bg-white text-[var(--color-gris)] rounded-bl-sm border border-borde"
                   }`}
                 >
                   {m.texto}
@@ -177,20 +177,20 @@ function EstrategiasContenido({
             ))}
             {escribiendo && (
               <div className="flex justify-start">
-                <div className="bg-white border border-[var(--color-gris-claro)]/40 rounded-2xl rounded-bl-sm px-4 py-2.5 text-xs text-[var(--color-gris-medio)] flex items-center gap-1.5">
+                <div className="bg-white border border-borde rounded-2xl rounded-bl-sm px-4 py-2.5 text-xs text-[var(--color-gris-medio)] flex items-center gap-1.5">
                   <Bot size={13} /> Pensando…
                 </div>
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-2 p-3 border-t border-[var(--color-gris-claro)]/30">
+          <div className="flex items-center gap-2 p-3 border-t border-borde">
             <input
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && enviarPrompt(texto)}
               placeholder="Escribe tu pregunta o pídele que arme una campaña…"
-              className="flex-1 px-3.5 py-2.5 rounded-xl border border-[var(--color-gris-claro)]/50 text-sm focus:outline-none focus:border-[var(--color-terracota)] transition-colors"
+              className="flex-1 px-3.5 py-2.5 rounded-xl border border-borde text-sm focus:outline-none focus:border-[var(--color-terracota)] transition-colors"
             />
             <button
               onClick={() => enviarPrompt(texto)}

@@ -23,7 +23,7 @@ export function ActividadFeed({ items }: { items: ActividadItem[] }) {
               <span className="block text-sm font-medium text-[var(--color-gris)] truncate">{item.titulo}</span>
               <span className="block text-xs text-[var(--color-gris-medio)]">{item.detalle}</span>
             </span>
-            <span className="text-[11px] text-[var(--color-gris-medio)] shrink-0">
+            <span className="text-xs text-[var(--color-gris-medio)] shrink-0">
               {new Date(item.fecha).toLocaleDateString("es-PE", { day: "2-digit", month: "short" })}
             </span>
           </li>

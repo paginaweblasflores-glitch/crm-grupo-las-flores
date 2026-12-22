@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/Badge";
 export function PuestoBadge({ posicion }: { posicion: number }) {
   return (
     <span
-      className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+      className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
         posicion === 0
           ? "bg-amber-100 text-amber-800 border border-amber-300"
           : posicion === 1
@@ -34,7 +34,7 @@ export function Cambio({ valor }: { valor: number | null }) {
   if (valor === null) return null;
   const positivo = valor >= 0;
   return (
-    <span className={`text-[10px] font-bold ${positivo ? "text-[var(--color-verde)]" : "text-[var(--color-rojo)]"}`}>
+    <span className={`text-[11px] font-bold ${positivo ? "text-[var(--color-verde)]" : "text-[var(--color-rojo)]"}`}>
       {positivo ? "↑" : "↓"}{Math.abs(valor)}%
     </span>
   );
@@ -59,7 +59,7 @@ export function ComparativoCrecimientoPorNegocio({ items, vistaDescripcion }: { 
       />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {ordenado.map(({ negocio, clientes: c }, idx) => (
-          <div key={negocio.id} className="rounded-xl border border-[var(--color-gris-claro)]/40 p-4">
+          <div key={negocio.id} className="rounded-xl border border-borde p-4">
             <div className="flex items-center justify-between mb-3">
               <span className="flex items-center gap-2 font-semibold text-[var(--color-gris)]">
                 <PuestoBadge posicion={idx} />
@@ -107,7 +107,7 @@ export function ComparativoFidelizacionPorNegocio({ items, vistaDescripcion }: {
       />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {ordenado.map(({ negocio, cumple }, idx) => (
-          <div key={negocio.id} className="rounded-xl border border-[var(--color-gris-claro)]/40 p-4">
+          <div key={negocio.id} className="rounded-xl border border-borde p-4">
             <div className="flex items-center justify-between mb-3">
               <span className="flex items-center gap-2 font-semibold text-[var(--color-gris)]">
                 <PuestoBadge posicion={idx} />

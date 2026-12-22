@@ -234,34 +234,74 @@ export interface DatosApp {
   filtrosRegion: FiltroRegionCumple[];
 }
 
-// PostgREST (el API que expone Supabase) nunca devuelve más de 1000 filas
-// por pedido, así se lo pida con select("*") sin ningún límite propio — es
-// un tope del servidor, no de este código. Sin esto, cualquier tabla que
-// pase de 1000 filas (clientes_individuales, apenas se sube una lista real
-// como la de Restaurante Las Flores) se cortaba en silencio: la app cargaba
-// solo las primeras 1000 y ya, sin ningún error que avisara — se veían
-// "1000" clientes en la pantalla cuando en la base había miles más.
-// Se pide en tandas de 1000 hasta que una tanda vuelve con menos de 1000
-// filas (esa es la señal de que ya no queda nada más por traer).
+// PostgREST (el API de Supabase) nunca devuelve más de 1000 filas por pedido,
+// así se pida select("*") sin límite: es un tope del servidor. Las tablas
+// grandes se piden en bloques de 1000, TODOS A LA VEZ (antes iban uno tras
+// otro: ~7 s con 9 500 clientes). Para saber cuántos pedir de entrada se
+// recuerda en este navegador cuántas filas había la última vez (solo el
+// número); el primer bloque trae el total real y se completa si creció.
+//
+// El orden SIEMPRE termina en una columna que no se repite (id o la llave):
+// sin eso, con muchas filas de la misma fecha (los clientes importados),
+// Postgres podía devolver una fila en dos bloques y saltarse otra — la app
+// mostraba clientes repetidos y le faltaban otros.
 const TAMANO_PAGINA = 1000;
+const BLOQUES_A_LA_VEZ = 12;
 
-async function traerTodasLasFilas(
-  tabla: string,
-  orden?: { columna: string; ascendente: boolean }
-): Promise<Record<string, unknown>[]> {
-  const filas: Record<string, unknown>[] = [];
-  let desde = 0;
-  for (;;) {
-    let consulta = supabase.from(tabla).select("*").range(desde, desde + TAMANO_PAGINA - 1);
-    if (orden) consulta = consulta.order(orden.columna, { ascending: orden.ascendente });
-    const { data, error } = await consulta;
-    if (error) throw new Error(`Supabase (${tabla}): ${error.message}`);
-    if (!data || data.length === 0) break;
-    filas.push(...data);
-    if (data.length < TAMANO_PAGINA) break;
-    desde += TAMANO_PAGINA;
+function filasLaUltimaVez(tabla: string): number {
+  if (typeof window === "undefined") return 0;
+  return Number(window.localStorage.getItem(`crm-filas-${tabla}`)) || 0;
+}
+function recordarFilas(tabla: string, total: number) {
+  if (typeof window !== "undefined" && total > TAMANO_PAGINA) window.localStorage.setItem(`crm-filas-${tabla}`, String(total));
+}
+
+type Orden = { columna: string; ascendente?: boolean }[];
+
+async function traerBloque(tabla: string, orden: Orden, desde: number, conTotal = false) {
+  let consulta = supabase.from(tabla).select("*", conTotal ? { count: "exact" } : undefined);
+  for (const o of orden) consulta = consulta.order(o.columna, { ascending: o.ascendente ?? true });
+  const { data, error, count } = await consulta.range(desde, desde + TAMANO_PAGINA - 1);
+  if (error) throw new Error(`Supabase (${tabla}): ${error.message}`);
+  return { filas: (data ?? []) as Record<string, unknown>[], total: count ?? 0 };
+}
+
+async function traerTodasLasFilas(tabla: string, orden: Orden): Promise<Record<string, unknown>[]> {
+  const previstos = Math.min(BLOQUES_A_LA_VEZ, Math.max(1, Math.ceil(filasLaUltimaVez(tabla) / TAMANO_PAGINA)));
+  const primeros = await Promise.all(
+    Array.from({ length: previstos }, (_, i) => traerBloque(tabla, orden, i * TAMANO_PAGINA, i === 0))
+  );
+  const total = primeros[0].total;
+  recordarFilas(tabla, total);
+  const bloques = primeros.map((b) => b.filas);
+  if (bloques[0].length < TAMANO_PAGINA) return bloques[0];
+
+  const inicios: number[] = [];
+  for (let d = bloques.length * TAMANO_PAGINA; d < total; d += TAMANO_PAGINA) inicios.push(d);
+  for (let i = 0; i < inicios.length; i += BLOQUES_A_LA_VEZ) {
+    const tanda = await Promise.all(inicios.slice(i, i + BLOQUES_A_LA_VEZ).map((d) => traerBloque(tabla, orden, d)));
+    bloques.push(...tanda.map((t) => t.filas));
   }
-  return filas;
+  // Si mientras se cargaba entraron filas nuevas, puede quedar un bloque más.
+  while (bloques[bloques.length - 1].length === TAMANO_PAGINA) {
+    bloques.push((await traerBloque(tabla, orden, bloques.length * TAMANO_PAGINA)).filas);
+  }
+
+  const filas = bloques.flat();
+  // Un alta durante la carga corre las posiciones y puede repetir una fila en
+  // el borde de dos bloques: se deja una sola.
+  if (filas.length === 0 || filas[0].id === undefined) return filas;
+  const vistas = new Set<unknown>();
+  return filas.filter((f) => (vistas.has(f.id) ? false : (vistas.add(f.id), true)));
+}
+
+const POR_ID: Orden = [{ columna: "id" }];
+const RECIENTES_PRIMERO: Orden = [{ columna: "creado_en", ascendente: false }, { columna: "id" }];
+
+// Lo único que necesita la pantalla de ingreso (y para reconocer la sesión):
+// los datos de clientes NO se descargan hasta que alguien inicia sesión.
+export async function cargarUsuarios(): Promise<Usuario[]> {
+  return (await traerTodasLasFilas("usuarios", RECIENTES_PRIMERO)).map(mapUsuario);
 }
 
 export async function cargarTodo(): Promise<DatosApp> {
@@ -269,24 +309,24 @@ export async function cargarTodo(): Promise<DatosApp> {
     negocios, usuarios, individuales, corporativos, campanas,
     festividades, seguimientos, configsSaludo, aprobaciones, mensajes, filtrosRegion,
   ] = await Promise.all([
-    traerTodasLasFilas("negocios"),
+    traerTodasLasFilas("negocios", POR_ID),
     // El más reciente primero — el resto de la app (Clientes, Panel
     // Gerencial, ranking de asesores, etc.) confía en el orden que ya trae
     // este arreglo, no vuelve a ordenar por su cuenta. Sin esto, un cliente
     // recién registrado aparecía al final de la lista en vez de arriba,
     // porque Postgres no garantiza ningún orden si no se pide uno explícito.
-    traerTodasLasFilas("usuarios", { columna: "creado_en", ascendente: false }),
-    traerTodasLasFilas("clientes_individuales", { columna: "creado_en", ascendente: false }),
-    traerTodasLasFilas("clientes_corporativos", { columna: "creado_en", ascendente: false }),
-    traerTodasLasFilas("campanas", { columna: "creado_en", ascendente: false }),
-    traerTodasLasFilas("festividades"),
-    traerTodasLasFilas("seguimiento_cumpleanos", { columna: "creado_en", ascendente: false }),
-    traerTodasLasFilas("config_saludo_cumpleanos"),
-    traerTodasLasFilas("aprobacion_cumpleanos_mes"),
+    traerTodasLasFilas("usuarios", RECIENTES_PRIMERO),
+    traerTodasLasFilas("clientes_individuales", RECIENTES_PRIMERO),
+    traerTodasLasFilas("clientes_corporativos", RECIENTES_PRIMERO),
+    traerTodasLasFilas("campanas", RECIENTES_PRIMERO),
+    traerTodasLasFilas("festividades", POR_ID),
+    traerTodasLasFilas("seguimiento_cumpleanos", RECIENTES_PRIMERO),
+    traerTodasLasFilas("config_saludo_cumpleanos", [{ columna: "negocio_id" }]),
+    traerTodasLasFilas("aprobacion_cumpleanos_mes", [{ columna: "negocio_id" }, { columna: "anio" }, { columna: "mes" }]),
     // Orden ascendente (más viejo primero) — así una conversación se lee de
     // corrido de arriba hacia abajo, igual que en WhatsApp/Telegram.
-    traerTodasLasFilas("mensajes", { columna: "creado_en", ascendente: true }),
-    traerTodasLasFilas("filtro_region_cumpleanos"),
+    traerTodasLasFilas("mensajes", [{ columna: "creado_en" }, { columna: "id" }]),
+    traerTodasLasFilas("filtro_region_cumpleanos", [{ columna: "negocio_id" }]),
   ]);
 
   return {

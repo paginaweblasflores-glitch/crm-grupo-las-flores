@@ -229,7 +229,7 @@ export function EstadisticasVendedores({
           en su propio encabezado; el total ya no hacía falta como tarjeta
           aparte. */}
       <Card padding="p-0">
-        <div className="px-5 py-4 border-b border-[var(--color-gris-claro)]/40 flex items-center justify-between flex-wrap gap-2">
+        <div className="px-5 py-4 border-b border-borde flex items-center justify-between flex-wrap gap-2">
           <div>
             <h3 className="font-bold text-sm text-[var(--color-gris)]">
               Ranking y Desempeño Individual de Asesores
@@ -245,7 +245,7 @@ export function EstadisticasVendedores({
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[var(--color-crema)]/60 text-[var(--color-gris-medio)] uppercase font-bold text-[10px] tracking-wider border-b border-[var(--color-gris-claro)]/30">
+            <thead className="bg-[var(--color-cabecera)] text-[var(--color-gris)] font-semibold text-[13px] border-y border-borde">
               <tr>
                 <th className="py-3 px-4">Pos / Asesor(a)</th>
                 <th className="py-3 px-4">Sede Asignada</th>
@@ -268,7 +268,7 @@ export function EstadisticasVendedores({
                     {/* Posición y Asesor */}
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">
-                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+                        <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
                           idx === 0
                             ? "bg-amber-100 text-amber-800 border border-amber-300"
                             : idx === 1
@@ -289,7 +289,7 @@ export function EstadisticasVendedores({
                                 <span title="Mayor Captadora de Clientes" className="text-emerald-500">🌟</span>
                               )}
                             </div>
-                            <span className="text-[11px] text-[var(--color-gris-medio)]">
+                            <span className="text-xs text-[var(--color-gris-medio)]">
                               {e.usuario.cargo.split("—")[0].trim()}
                             </span>
                           </div>
@@ -310,7 +310,7 @@ export function EstadisticasVendedores({
                       <span className="font-bold text-sm text-[var(--color-terracota)]">
                         {e.totalClientes}
                       </span>
-                      <p className="text-[10px] text-[var(--color-gris-medio)]">
+                      <p className="text-[11px] text-[var(--color-gris-medio)]">
                         {e.clientesNaturales} nat. / {e.clientesCorporativos} corp.
                       </p>
                     </td>
@@ -318,7 +318,7 @@ export function EstadisticasVendedores({
                     {/* Barra de Participación */}
                     <td className="py-3.5 px-4 text-center">
                       <div className="w-24 mx-auto">
-                        <div className="flex items-center justify-between text-[10px] text-[var(--color-gris-medio)] mb-1 font-semibold">
+                        <div className="flex items-center justify-between text-[11px] text-[var(--color-gris-medio)] mb-1 font-semibold">
                           <span>{porcentajeParticipacion}%</span>
                         </div>
                         <div className="h-1.5 rounded-full bg-[var(--color-crema-oscuro)] overflow-hidden">
@@ -342,7 +342,7 @@ export function EstadisticasVendedores({
                           Clientes Registrados
                         </button>
                       ) : (
-                        <span className="text-[11px] text-[var(--color-gris-medio)] italic">
+                        <span className="text-xs text-[var(--color-gris-medio)] italic">
                           Sin registros aún
                         </span>
                       )}
@@ -390,7 +390,7 @@ export function EstadisticasVendedores({
             xKey="asesor"
             series={[
               { key: "individuales", nombre: "Individuales", color: "#8C3A25" },
-              { key: "corporativos", nombre: "Corporativos", color: "#5C7C8C" },
+              { key: "corporativos", nombre: "Corporativos", color: "#C4761F" },
             ]}
           />
         </Card>
@@ -419,11 +419,11 @@ export function EstadisticasVendedores({
                       {c.nombre}
                     </Link>
                     <p className="text-xs text-[var(--color-gris-medio)]">{c.celular}</p>
-                    <p className="text-[11px] text-[var(--color-gris-medio)] truncate">{procedenciaDe(c)}</p>
+                    <p className="text-xs text-[var(--color-gris-medio)] truncate">{procedenciaDe(c)}</p>
                   </div>
                   <div className="text-right shrink-0">
                     <Badge tono={c.tipo === "Corporativo" ? "verde" : "azul"}>{c.tipo}</Badge>
-                    <p className="text-[11px] text-[var(--color-gris-medio)] mt-1">
+                    <p className="text-xs text-[var(--color-gris-medio)] mt-1">
                       {new Date(c.fechaRegistro).toLocaleDateString("es-PE", { day: "2-digit", month: "short" })}
                     </p>
                   </div>

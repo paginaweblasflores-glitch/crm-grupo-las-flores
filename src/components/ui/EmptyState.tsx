@@ -12,7 +12,7 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center text-center py-16 px-6">
       {icon && (
-        <div className="mb-4 w-14 h-14 rounded-2xl bg-[var(--color-crema-oscuro)] flex items-center justify-center text-[var(--color-gris-medio)]">
+        <div className="mb-4 w-14 h-14 rounded-2xl bg-[var(--color-crema)] border border-borde shadow-sm flex items-center justify-center text-[var(--color-terracota)]">
           {icon}
         </div>
       )}

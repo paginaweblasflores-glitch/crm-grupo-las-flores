@@ -37,7 +37,7 @@ export function RingProgress({
       </svg>
       <div className="absolute flex flex-col items-center">
         <span className="text-xl font-bold text-[var(--color-gris)]">{label ?? `${value}%`}</span>
-        {sublabel && <span className="text-[10px] text-[var(--color-gris-medio)]">{sublabel}</span>}
+        {sublabel && <span className="text-[11px] text-[var(--color-gris-medio)]">{sublabel}</span>}
       </div>
     </div>
   );

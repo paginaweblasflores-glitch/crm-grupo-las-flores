@@ -139,7 +139,7 @@ function FormularioFiltro({
             </div>
           )}
           {sinRegiones && (
-            <p className="text-[11px] text-[var(--color-rojo)] mt-1 font-medium">
+            <p className="text-xs text-[var(--color-rojo)] mt-1 font-medium">
               Elige al menos una región (lo normal es {REGION_POR_DEFECTO}).
             </p>
           )}

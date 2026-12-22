@@ -161,7 +161,7 @@ export default function CumpleanosPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <StatTile label="Cumplen hoy" value={hoy.length} icon={<Gift size={18} />} tono="terracota" />
+          <StatTile destacado label="Cumplen hoy" value={hoy.length} icon={<Gift size={18} />} tono="terracota" />
           <StatTile label="Próximos 10 días" value={proximos.length} icon={<Gift size={18} />} tono="naranja" />
           <StatTile label="Cumplen este mes" value={resumenMes.totalDelMes} icon={<Gift size={18} />} tono="verde" />
         </div>
@@ -214,7 +214,7 @@ export default function CumpleanosPage() {
           ) : (
             <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
               {pendientesDeSaludar.slice(0, VISTA_PREVIA_PENDIENTES).map(({ cliente, diffDias }) => (
-                <div key={cliente.id} className="rounded-xl border border-[var(--color-gris-claro)]/40 p-4">
+                <div key={cliente.id} className="rounded-xl border border-borde p-4">
                   <div className="flex items-start justify-between mb-2">
                     <p className="font-medium text-sm text-[var(--color-gris)]">{cliente.nombres} {cliente.apellidos}</p>
                     <Badge tono={diffDias === 0 ? "terracota" : "gris"}>{diffDias === 0 ? "Hoy" : `En ${diffDias} días`}</Badge>
@@ -499,7 +499,7 @@ function CalendarioCumpleanos({
               <ChevronRight size={16} />
             </button>
           </div>
-          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-[var(--color-gris-medio)] mb-1">
+          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[var(--color-gris-medio)] mb-1">
             {["D", "L", "M", "M", "J", "V", "S"].map((d, i) => <span key={i}>{d}</span>)}
           </div>
           <div className="grid grid-cols-7 gap-1">
@@ -577,7 +577,7 @@ function ClienteDelDia({
   const personalizado = Boolean(seguimiento.mensajePersonalizado || seguimiento.horaPersonalizada);
 
   return (
-    <div className="rounded-xl border border-[var(--color-gris-claro)]/40 p-3">
+    <div className="rounded-xl border border-borde p-3">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-medium text-[var(--color-gris)] truncate">{seguimiento.nombre}</p>

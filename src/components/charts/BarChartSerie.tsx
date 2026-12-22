@@ -1,6 +1,7 @@
 "use client";
 
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from "recharts";
+import { EJE, ESTILO_TOOLTIP } from "@/lib/colores";
 
 interface Serie {
   key: string;
@@ -24,23 +25,23 @@ export function BarChartSerie({
 }) {
   return (
     <ResponsiveContainer width="100%" height={altura + (todasLasEtiquetas ? 24 : 0)}>
-      <BarChart data={data} barGap={4} margin={todasLasEtiquetas ? { bottom: 24 } : undefined}>
-        <CartesianGrid vertical={false} stroke="#E4DCD0" />
+      <BarChart data={data} barGap={4} margin={{ top: 4, right: 4, bottom: todasLasEtiquetas ? 24 : 0, left: 4 }}>
+        <CartesianGrid vertical={false} stroke={EJE.cuadricula} strokeDasharray="3 4" />
         <XAxis
           dataKey={xKey}
-          tick={{ fontSize: 11, fill: "#6B6259" }}
-          axisLine={false}
+          tick={{ fontSize: 12, fill: EJE.texto }}
+          axisLine={{ stroke: EJE.base }}
           tickLine={false}
           interval={todasLasEtiquetas ? 0 : undefined}
           angle={todasLasEtiquetas ? -45 : undefined}
           textAnchor={todasLasEtiquetas ? "end" : undefined}
           height={todasLasEtiquetas ? 45 : undefined}
         />
-        <YAxis tick={{ fontSize: 11, fill: "#6B6259" }} axisLine={false} tickLine={false} width={28} allowDecimals={false} />
-        <Tooltip cursor={{ fill: "#F7EFE3" }} contentStyle={{ borderRadius: 12, border: "1px solid #E4DCD0", fontSize: 12 }} />
-        {series.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />}
+        <YAxis tick={{ fontSize: 12, fill: EJE.texto }} axisLine={false} tickLine={false} width="auto" allowDecimals={false} />
+        <Tooltip cursor={{ fill: "rgba(140,58,37,0.07)" }} contentStyle={ESTILO_TOOLTIP} />
+        {series.length > 1 && <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />}
         {series.map((s) => (
-          <Bar key={s.key} dataKey={s.key} name={s.nombre} fill={s.color} radius={[6, 6, 0, 0]} maxBarSize={26} />
+          <Bar key={s.key} dataKey={s.key} name={s.nombre} fill={s.color} radius={[4, 4, 0, 0]} maxBarSize={30} isAnimationActive={false} />
         ))}
       </BarChart>
     </ResponsiveContainer>

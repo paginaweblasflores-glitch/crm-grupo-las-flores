@@ -5,9 +5,9 @@ export type Tono = "verde" | "naranja" | "rojo" | "gris" | "azul" | "terracota";
 
 const TONOS: Record<Tono, string> = {
   verde: "bg-[var(--color-verde-claro)] text-[var(--color-verde)]",
-  naranja: "bg-[var(--color-naranja-claro)]/40 text-[var(--color-terracota-oscuro)]",
+  naranja: "bg-[#fbefd9] text-[#8a5200]",
   rojo: "bg-[var(--color-rojo-claro)] text-[var(--color-rojo)]",
-  gris: "bg-[var(--color-crema-oscuro)] text-[var(--color-gris-medio)]",
+  gris: "bg-[var(--color-crema-oscuro)] text-[var(--color-gris)]",
   azul: "bg-[var(--color-azul-claro)] text-[var(--color-azul)]",
   terracota: "bg-[var(--color-terracota)]/10 text-[var(--color-terracota)]",
 };
@@ -16,7 +16,7 @@ export function Badge({ tono = "gris", children }: { tono?: Tono; children: Reac
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap",
+        "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap",
         TONOS[tono]
       )}
     >

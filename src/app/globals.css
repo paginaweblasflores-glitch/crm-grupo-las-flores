@@ -1,28 +1,38 @@
 @import "tailwindcss";
 
+/* Sistema visual del CRM — un solo lugar para colores, sombras y piezas base.
+   Familia cálida de la marca (terracota). Regla: cada capa se distingue de la
+   siguiente (fondo arena → tarjeta blanca → cabecera de tabla → detalle), y
+   las notas nunca bajan de 4.5:1 de contraste (medido, ver colores.ts). */
 :root {
-  --background: #f7f3ec;
-  --foreground: #2b2420;
+  --background: #ede6da;            /* página: arena, claramente distinta del blanco */
+  --foreground: #261d17;
 
-  --color-terracota: #8c3a25;
-  --color-terracota-oscuro: #5e2617;
+  --color-terracota: #8c3a25;       /* marca e interacción */
+  --color-terracota-oscuro: #5e2617;/* cifra principal y menú */
   --color-naranja: #e08a3e;
   --color-naranja-claro: #f0b87a;
-  --color-verde: #3e6b4f;
-  --color-verde-claro: #e4efe6;
-  --color-rojo: #b44b3c;
-  --color-rojo-claro: #f7e4e0;
-  --color-crema: #f7efe3;
-  --color-crema-oscuro: #efe2cc;
-  --color-gris: #3a332e;
-  --color-gris-medio: #6b6259;
-  --color-gris-claro: #b8afa6;
-  --color-azul: #5c7c8c;
-  --color-azul-claro: #eaf0f3;
+  --color-verde: #2f6043;           /* solo "bien" y la acción de Excel/chat */
+  --color-verde-claro: #e2f0e6;
+  --color-rojo: #a8392b;            /* solo "mal" y eliminar */
+  --color-rojo-claro: #f9e5e1;
+  --color-azul: #466a7d;
+  --color-azul-claro: #e6eff4;
 
-  --color-sidebar: #211712;
-  --color-sidebar-hover: #362619;
-  --color-sidebar-border: #3c2c1f;
+  --color-crema: #f6eee1;           /* fila bajo el cursor, fondos suaves */
+  --color-crema-oscuro: #ebdfcc;    /* pistas de barras, controles segmentados */
+  --color-superficie-2: #faf6ef;    /* detalle dentro de una tarjeta */
+  --color-cabecera: #f3ebdf;        /* cabecera de tabla */
+  --color-borde: #e0d3c0;           /* tarjetas y separadores */
+  --color-borde-campo: #978573;     /* campos: 3.5:1, se ve dónde se escribe */
+
+  --color-gris: #261d17;            /* tinta */
+  --color-gris-medio: #5f5147;      /* secundario y notas */
+  --color-gris-claro: #a89886;      /* bordes tenues y deshabilitado */
+
+  --color-sidebar: #241811;
+  --color-sidebar-hover: #3a281c;
+  --color-sidebar-border: #43301f;
 }
 
 @theme inline {
@@ -45,16 +55,41 @@
   --color-gris-claro: var(--color-gris-claro);
   --color-azul: var(--color-azul);
   --color-azul-claro: var(--color-azul-claro);
+  --color-borde: var(--color-borde);
 
   --color-sidebar: var(--color-sidebar);
   --color-sidebar-hover: var(--color-sidebar-hover);
   --color-sidebar-border: var(--color-sidebar-border);
 }
 
+/* Dos elevaciones en todo el sistema, teñidas de café (no de negro puro):
+   tarjeta (apoyada) y flotante (menús, ventanas). */
+@theme {
+  --shadow-sm: 0 1px 2px rgb(61 37 20 / 0.08), 0 4px 14px -5px rgb(61 37 20 / 0.16);
+  --shadow-md: 0 2px 4px rgb(61 37 20 / 0.1), 0 8px 20px -8px rgb(61 37 20 / 0.24);
+  --shadow-lg: 0 12px 30px -10px rgb(45 26 14 / 0.3), 0 4px 10px -5px rgb(45 26 14 / 0.16);
+  --shadow-xl: 0 24px 50px -14px rgb(45 26 14 / 0.38), 0 8px 18px -8px rgb(45 26 14 / 0.2);
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Las cifras alinean en columnas: todos los dígitos del mismo ancho. */
+table,
+.cifra {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-terracota);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgb(224 138 62 / 0.3);
 }
 
 ::-webkit-scrollbar {
@@ -67,19 +102,55 @@ body {
 ::-webkit-scrollbar-thumb {
   background: var(--color-gris-claro);
   border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 .input {
   width: 100%;
   padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  border: 1px solid rgb(184 175 166 / 0.5);
+  min-height: 2.5rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--color-borde-campo);
+  background: #fff;
   font-size: 0.875rem;
+  color: var(--color-gris);
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input::placeholder {
+  color: #7d6e61;
 }
 .input:focus {
   border-color: var(--color-terracota);
+  box-shadow: 0 0 0 3px rgb(140 58 37 / 0.16);
+}
+
+/* Fila de controles "uno de varios" (Semanal/Mensual, pestañas). */
+.segmentado {
+  background: var(--color-crema-oscuro);
+  border: 1px solid var(--color-borde);
+  box-shadow: inset 0 1px 2px rgb(61 37 20 / 0.08);
+}
+
+/* Silueta mientras llegan los datos. */
+.esqueleto {
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, var(--color-crema-oscuro) 25%, var(--color-superficie-2) 45%, var(--color-crema-oscuro) 65%);
+  background-size: 300% 100%;
+  animation: brillo 1.3s ease-in-out infinite;
+}
+@keyframes brillo {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /* Scroll sin barra visible (menú lateral): se sigue desplazando con la rueda
@@ -112,5 +183,5 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 .animate-fade-in {
-  animation: fade-in 0.25s ease-out;
+  animation: fade-in 0.18s ease-out;
 }

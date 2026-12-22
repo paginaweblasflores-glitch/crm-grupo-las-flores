@@ -23,14 +23,14 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#241811]/55 backdrop-blur-[2px] p-4"
       onClick={onCerrar}
     >
       <div
-        className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden"
+        className="bg-white rounded-2xl border border-borde shadow-xl animate-fade-in w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-5 py-4 border-b border-[var(--color-gris-claro)]/40 flex items-start justify-between gap-3 shrink-0">
+        <div className="px-5 py-4 border-b border-borde bg-[var(--color-superficie-2)] flex items-start justify-between gap-3 shrink-0">
           <div>
             <h3 className="font-bold text-sm text-[var(--color-gris)]">{titulo}</h3>
             {subtitulo && <p className="text-xs text-[var(--color-gris-medio)] mt-0.5">{subtitulo}</p>}

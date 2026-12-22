@@ -106,7 +106,7 @@ export default function DiasFestivosPage() {
             {ordenadas.map(({ f, fecha, diffDias }) => (
               <div key={f.id} className="flex items-center gap-4 px-5 py-3.5">
                 <div className="w-14 h-14 rounded-xl bg-[var(--color-crema)] flex flex-col items-center justify-center shrink-0">
-                  <span className="text-[10px] font-bold uppercase text-[var(--color-terracota)]">{MESES_LABEL[fecha.getMonth()].slice(0, 3)}</span>
+                  <span className="text-[11px] font-bold uppercase text-[var(--color-terracota)]">{MESES_LABEL[fecha.getMonth()].slice(0, 3)}</span>
                   <span className="text-base font-bold text-[var(--color-gris)] leading-none">{fecha.getDate()}</span>
                 </div>
                 <div className="flex-1 min-w-0">
@@ -239,7 +239,7 @@ function FestividadForm({
             <button
               type="button"
               onClick={() => setAlcanceTodas(true)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${alcanceTodas ? "bg-[var(--color-terracota)] text-white" : "bg-white border border-[var(--color-gris-claro)]/50 text-[var(--color-gris-medio)]"}`}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${alcanceTodas ? "bg-[var(--color-terracota)] text-white" : "bg-white border border-borde text-[var(--color-gris-medio)]"}`}
             >
               Todos los negocios
             </button>
@@ -249,14 +249,14 @@ function FestividadForm({
                 type="button"
                 onClick={() => { setAlcanceTodas(false); toggleNegocio(n.id); }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  !alcanceTodas && negociosElegidos.includes(n.id) ? "bg-[var(--color-terracota)] text-white" : "bg-white border border-[var(--color-gris-claro)]/50 text-[var(--color-gris-medio)]"
+                  !alcanceTodas && negociosElegidos.includes(n.id) ? "bg-[var(--color-terracota)] text-white" : "bg-white border border-borde text-[var(--color-gris-medio)]"
                 }`}
               >
                 {n.nombre}
               </button>
             ))}
           </div>
-          {errores.alcance && <p className="text-[11px] text-[var(--color-rojo)] mt-1 font-medium">{errores.alcance}</p>}
+          {errores.alcance && <p className="text-xs text-[var(--color-rojo)] mt-1 font-medium">{errores.alcance}</p>}
         </div>
         <div className="sm:col-span-2 flex justify-end gap-2 pt-1">
           <button type="button" onClick={onCancelar} className="text-sm font-medium text-[var(--color-gris-medio)] px-4 py-2">Cancelar</button>
@@ -278,7 +278,7 @@ function Campo({
         {label} {requerido && <span className="text-[var(--color-rojo)]">*</span>}
       </label>
       {children}
-      {error && <p className="text-[11px] text-[var(--color-rojo)] mt-1 font-medium">{error}</p>}
+      {error && <p className="text-xs text-[var(--color-rojo)] mt-1 font-medium">{error}</p>}
     </div>
   );
 }

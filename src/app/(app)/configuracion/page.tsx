@@ -148,12 +148,12 @@ function MiPerfil({
           <div>
             <label className="block text-xs font-semibold text-[var(--color-gris-medio)] mb-1">Nueva contraseña</label>
             <CampoContrasena value={nueva} onChange={setNueva} placeholder="Mínimo 6 caracteres" />
-            {errores.nueva && <p className="text-[11px] text-[var(--color-rojo)] mt-1 font-medium">{errores.nueva}</p>}
+            {errores.nueva && <p className="text-xs text-[var(--color-rojo)] mt-1 font-medium">{errores.nueva}</p>}
           </div>
           <div>
             <label className="block text-xs font-semibold text-[var(--color-gris-medio)] mb-1">Confirmar contraseña</label>
             <CampoContrasena value={confirmar} onChange={setConfirmar} />
-            {errores.confirmar && <p className="text-[11px] text-[var(--color-rojo)] mt-1 font-medium">{errores.confirmar}</p>}
+            {errores.confirmar && <p className="text-xs text-[var(--color-rojo)] mt-1 font-medium">{errores.confirmar}</p>}
           </div>
           <div className="flex gap-2">
             <button type="submit" className="flex items-center gap-1.5 bg-[var(--color-terracota)] text-white text-xs font-semibold rounded-lg px-4 py-2 hover:opacity-90 transition-opacity">
@@ -205,7 +205,7 @@ function IntegracionWhatsApp() {
         </button>
       ) : (
         <div className="space-y-3 max-w-sm">
-          <p className="text-[11px] text-[var(--color-gris-medio)]">
+          <p className="text-xs text-[var(--color-gris-medio)]">
             Prototipo: las credenciales se guardan solo en este navegador y el envío sigue siendo simulado —
             conectar la Cloud API real de Meta necesita un backend, es un paso pendiente junto con Supabase.
           </p>
@@ -296,7 +296,7 @@ function IntegracionIA() {
         </button>
       ) : (
         <div className="space-y-3 max-w-sm">
-          <p className="text-[11px] text-[var(--color-gris-medio)]">
+          <p className="text-xs text-[var(--color-gris-medio)]">
             Opcional: si el negocio ya tiene una clave de Gemini configurada por Sistemas, no hace falta que
             pongas nada acá. Solo llena esto si quieres usar TU PROPIA clave de Gemini (tu propia cuota/facturación
             en Google AI Studio) en vez de la del sistema — se guarda solo en este navegador.

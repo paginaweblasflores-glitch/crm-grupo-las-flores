@@ -149,7 +149,7 @@ function MensajeriaInner() {
     <>
       <Topbar titulo="Mensajería" descripcion={`${negocio.nombre} · conversaciones y mensajes programados de cumpleaños`} />
       <main className="flex-1 p-8 animate-fade-in space-y-5">
-        <div className="flex bg-white rounded-xl border border-[var(--color-gris-claro)]/50 p-1 w-fit">
+        <div className="flex bg-white rounded-xl border border-borde p-1 w-fit">
           <button
             onClick={() => setVista("chats")}
             className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${vista === "chats" ? "bg-[var(--color-terracota)] text-white" : "text-[var(--color-gris-medio)]"}`}
@@ -169,7 +169,7 @@ function MensajeriaInner() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-5 h-[calc(100vh-15rem)]">
             <Card padding="p-0" className="flex flex-col overflow-hidden">
-              <div className="p-3 border-b border-[var(--color-gris-claro)]/30">
+              <div className="p-3 border-b border-borde">
                 <SearchInput value={busqueda} onChange={setBusqueda} placeholder="Buscar cliente…" />
               </div>
               <div className="flex-1 overflow-y-auto">
@@ -189,7 +189,7 @@ function MensajeriaInner() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-sm font-medium text-[var(--color-gris)] truncate">{c.nombres} {c.apellidos}</p>
-                        {hora && <span className="text-[10px] text-[var(--color-gris-medio)] shrink-0">{formatearFechaLista(hora)}</span>}
+                        {hora && <span className="text-[11px] text-[var(--color-gris-medio)] shrink-0">{formatearFechaLista(hora)}</span>}
                       </div>
                       <p className="text-xs text-[var(--color-gris-medio)] truncate mt-0.5">{c.celular}</p>
                     </button>
@@ -296,10 +296,10 @@ function ChatPanel({
 
   return (
     <Card padding="p-0" className="flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--color-gris-claro)]/30">
+      <div className="flex items-center justify-between px-5 py-3.5 border-b border-borde">
         <div>
           <p className="text-sm font-semibold text-[var(--color-gris)]">{clienteNombre}</p>
-          <p className="text-[11px] text-[var(--color-gris-medio)]">Conversación simulada — no sale de WhatsApp real</p>
+          <p className="text-xs text-[var(--color-gris-medio)]">Conversación simulada — no sale de WhatsApp real</p>
         </div>
       </div>
 
@@ -315,11 +315,11 @@ function ChatPanel({
               className={`max-w-[70%] rounded-2xl px-4 py-2.5 text-sm ${
                 m.de === "negocio"
                   ? "bg-[var(--color-terracota)] text-white rounded-br-sm"
-                  : "bg-white text-[var(--color-gris)] rounded-bl-sm border border-[var(--color-gris-claro)]/40"
+                  : "bg-white text-[var(--color-gris)] rounded-bl-sm border border-borde"
               }`}
             >
               {m.texto}
-              <span className={`block text-[10px] mt-1 ${m.de === "negocio" ? "text-white/70" : "text-[var(--color-gris-medio)]"}`}>
+              <span className={`block text-[11px] mt-1 ${m.de === "negocio" ? "text-white/70" : "text-[var(--color-gris-medio)]"}`}>
                 {formatearFechaMensaje(m.hora)}
               </span>
             </div>
@@ -327,14 +327,14 @@ function ChatPanel({
         ))}
       </div>
 
-      <div className="flex items-center gap-2 p-3 border-t border-[var(--color-gris-claro)]/30">
+      <div className="flex items-center gap-2 p-3 border-t border-borde">
         <input
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && enviarMensaje()}
           placeholder="Escribe un mensaje…"
           disabled={enviando}
-          className="flex-1 px-3.5 py-2.5 rounded-xl border border-[var(--color-gris-claro)]/50 text-sm focus:outline-none focus:border-[var(--color-terracota)] transition-colors disabled:opacity-60"
+          className="flex-1 px-3.5 py-2.5 rounded-xl border border-borde text-sm focus:outline-none focus:border-[var(--color-terracota)] transition-colors disabled:opacity-60"
         />
         <button
           onClick={enviarMensaje}

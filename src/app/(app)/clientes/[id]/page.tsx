@@ -122,7 +122,7 @@ function FichaIndividual({
             </div>
           </dl>
 
-          <div className="mt-5 pt-4 border-t border-[var(--color-gris-claro)]/30 text-xs text-[var(--color-gris-medio)] space-y-1.5">
+          <div className="mt-5 pt-4 border-t border-borde text-xs text-[var(--color-gris-medio)] space-y-1.5">
             <p>Registrado: {new Date(cliente.fechaRegistro).toLocaleDateString("es-PE")}</p>
             <p>
               Origen: {ORIGEN_LABEL[cliente.origen] ?? cliente.origen}
@@ -198,7 +198,7 @@ function FichaCorporativa({
             </div>
           </dl>
 
-          <div className="mt-5 pt-4 border-t border-[var(--color-gris-claro)]/30 text-xs text-[var(--color-gris-medio)] space-y-1.5">
+          <div className="mt-5 pt-4 border-t border-borde text-xs text-[var(--color-gris-medio)] space-y-1.5">
             <p>Registrado: {new Date(cliente.fechaRegistro).toLocaleDateString("es-PE")}</p>
           </div>
         </Card>

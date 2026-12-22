@@ -18,10 +18,9 @@ const ORDEN_NEGOCIO: Record<string, number> = { "las-flores": 0, umaru: 1, mamin
 
 export default function LoginPage() {
   const { iniciarSesion, usuarios } = useApp();
-  // La lista de usuarios llega con la carga general de datos (varios
-  // segundos con miles de clientes) — hasta entonces el desplegable se
-  // muestra como "Cargando usuarios…" y desactivado, no como lista vacía.
-  const { listo: datosListos, error: errorDatos } = useData();
+  // Solo se piden las cuentas (no los clientes): el desplegable queda listo en
+  // un momento; mientras tanto se ve "Cargando usuarios…", no una lista vacía.
+  const { usuariosListos: datosListos, error: errorDatos } = useData();
   const router = useRouter();
   const usuariosOrdenados = [...usuarios].sort((a, b) => {
     const rol = (ORDEN_ROL[a.rolTipo] ?? 99) - (ORDEN_ROL[b.rolTipo] ?? 99);
@@ -69,7 +68,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm bg-white rounded-3xl shadow-2xl px-7 py-8 border border-white/20">
         {/* Cabecera / Logo */}
         <div className="text-center mb-6">
-          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-[var(--color-crema)]/60 border border-[var(--color-gris-claro)]/40 flex items-center justify-center shadow-inner overflow-hidden">
+          <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-[var(--color-crema)]/60 border border-borde flex items-center justify-center shadow-inner overflow-hidden">
             <Image src="/logo.png" alt="Grupo Las Flores" width={56} height={56} className="w-full h-full rounded-full object-cover" priority />
           </div>
           <h1 className="text-2xl font-bold text-[var(--color-terracota)] tracking-tight" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
@@ -97,7 +96,7 @@ export default function LoginPage() {
               opciones={usuariosOrdenados.map((u) => ({ value: u.usuario, label: u.nombre }))}
             />
             {errorDatos && (
-              <p className="text-[11px] text-[var(--color-rojo)] mt-1.5 font-medium">
+              <p className="text-xs text-[var(--color-rojo)] mt-1.5 font-medium">
                 No se pudo cargar la lista de usuarios. Revisa tu conexión y recarga la página.
               </p>
             )}
@@ -145,7 +144,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-center text-[11px] text-[var(--color-gris-medio)] mt-6">
+        <p className="text-center text-xs text-[var(--color-gris-medio)] mt-6">
           CRM Corporativo · Consorcio Las Flores © 2026
         </p>
       </div>

@@ -120,7 +120,7 @@ function UsuariosContenido({
                       <p className="text-sm font-medium text-[var(--color-gris)]">{u.nombre}</p>
                       <p className="text-xs text-[var(--color-gris-medio)]">{u.cargo} · usuario: {u.usuario}</p>
                     </div>
-                    <div className="w-36 shrink-0 flex items-center gap-1.5 text-[11px] text-[var(--color-gris-medio)]" title="La contraseña está protegida — nadie, ni el sistema, puede verla otra vez. Para cambiarla, usa Editar.">
+                    <div className="w-36 shrink-0 flex items-center gap-1.5 text-xs text-[var(--color-gris-medio)]" title="La contraseña está protegida — nadie, ni el sistema, puede verla otra vez. Para cambiarla, usa Editar.">
                       <Lock size={13} />
                       Contraseña protegida
                     </div>
@@ -283,7 +283,7 @@ function UsuarioForm({
             opciones={negocios.map((n) => ({ value: n.id as NegocioId, label: n.nombre }))}
           />
           {negocioForm && !negocioForm.operando && (
-            <p className="text-[11px] text-[var(--color-naranja)] mt-1">Este negocio todavía no opera — la cuenta queda lista para cuando abra.</p>
+            <p className="text-xs text-[var(--color-naranja)] mt-1">Este negocio todavía no opera — la cuenta queda lista para cuando abra.</p>
           )}
         </Campo>
         <Campo label="Nombre de la cuenta" requerido error={errores.nombre}>
@@ -343,7 +343,7 @@ function Campo({
         {label} {requerido && <span className="text-[var(--color-rojo)]">*</span>}
       </label>
       {children}
-      {error && <p className="text-[11px] text-[var(--color-rojo)] mt-1 font-medium">{error}</p>}
+      {error && <p className="text-xs text-[var(--color-rojo)] mt-1 font-medium">{error}</p>}
     </div>
   );
 }

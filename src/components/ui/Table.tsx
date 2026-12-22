@@ -18,14 +18,14 @@ export function Table({ children, compacta = false }: { children: ReactNode; com
 export function Thead({ children }: { children: ReactNode }) {
   return (
     <thead>
-      <tr className="border-b border-[var(--color-gris-claro)]/50 text-left">{children}</tr>
+      <tr className="border-y border-borde bg-[var(--color-cabecera)] text-left">{children}</tr>
     </thead>
   );
 }
 
 export function Th({ children }: { children: ReactNode }) {
   return (
-    <th className="py-2.5 px-3 text-[11px] font-semibold uppercase tracking-wide text-[var(--color-gris-medio)] whitespace-nowrap">
+    <th scope="col" className="py-2.5 px-3 text-[13px] font-semibold text-[var(--color-gris)] whitespace-nowrap">
       {children}
     </th>
   );
@@ -39,7 +39,7 @@ export function Tr({ children, onClick }: { children: ReactNode; onClick?: () =>
   return (
     <tr
       onClick={onClick}
-      className={`border-b border-[var(--color-gris-claro)]/25 last:border-0 hover:bg-[var(--color-crema)] transition-colors ${
+      className={`border-b border-borde/70 last:border-0 hover:bg-[var(--color-crema)] transition-colors ${
         onClick ? "cursor-pointer" : ""
       }`}
     >

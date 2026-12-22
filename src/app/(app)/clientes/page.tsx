@@ -10,7 +10,6 @@ import { Card } from "@/components/ui/Card";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { Table, Thead, Th, Tr, Td } from "@/components/ui/Table";
 import { Paginador } from "@/components/ui/Paginador";
-import { exportarExcel } from "@/lib/exportar-excel";
 import { useData } from "@/lib/data-context";
 import { NuevoClienteForm } from "@/components/clientes/NuevoClienteForm";
 import { ModalConfirmar } from "@/components/ui/ModalConfirmar";
@@ -130,6 +129,8 @@ export default function ClientesPage() {
     setExportando(true);
     const nombreGenerador = usuario?.nombreReal ?? usuario?.nombre ?? "";
     try {
+      // La librería de Excel pesa: se descarga recién al exportar.
+      const { exportarExcel } = await import("@/lib/exportar-excel");
       if (tab === "individual") {
         await exportarExcel({
           archivo: `clientes-individuales-${negocio.id}`,
@@ -167,7 +168,7 @@ export default function ClientesPage() {
       <Topbar titulo="Clientes" descripcion={`${negocio.nombre} · ficha 360° por cliente`} />
       <main className="flex-1 p-8 animate-fade-in space-y-5">
         <div className="flex flex-wrap items-center gap-3 justify-between">
-          <div className="flex bg-white rounded-xl border border-[var(--color-gris-claro)]/50 p-1">
+          <div className="flex bg-white rounded-xl border border-borde p-1">
             <button
               onClick={() => setTab("individual")}
               className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${tab === "individual" ? "bg-[var(--color-terracota)] text-white" : "text-[var(--color-gris-medio)]"}`}

@@ -233,7 +233,7 @@ function CampanasInner() {
       <Topbar titulo="Campañas" descripcion={`${negocio.nombre} · mensajes masivos por WhatsApp`} />
       <main className="flex-1 p-8 animate-fade-in space-y-6" id="reporte">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <StatTile label="Campañas" value={campanas.length} icon={<Megaphone size={18} />} tono="terracota" />
+          <StatTile destacado label="Campañas" value={campanas.length} icon={<Megaphone size={18} />} tono="terracota" />
           <StatTile label="Borradores por aprobar" value={borradoresPendientes} icon={<Clock size={18} />} tono="naranja" />
           <StatTile label="Clientes contactados" value={totalContactados} icon={<MessageCircle size={18} />} tono="verde" />
         </div>
@@ -402,10 +402,10 @@ function CampanaCard({
       </div>
 
       {c.estado === "aprobada" && (
-        <div className="mt-3 pt-3 border-t border-[var(--color-gris-claro)]/30">
+        <div className="mt-3 pt-3 border-t border-borde">
           <div className="flex items-center justify-between gap-3 mb-1.5">
             <div className="flex-1">
-              <div className="flex items-center justify-between text-[11px] text-[var(--color-gris-medio)] mb-1 font-semibold">
+              <div className="flex items-center justify-between text-xs text-[var(--color-gris-medio)] mb-1 font-semibold">
                 <span>{c.contactados.length}/{objetivo.length} contactados{esPropia ? " (simulado)" : ""}</span>
                 <span>{pct}%</span>
               </div>
@@ -423,7 +423,7 @@ function CampanaCard({
           </div>
 
           {expandido && (
-            <ul className="mt-2 divide-y divide-[var(--color-gris-claro)]/20 border border-[var(--color-gris-claro)]/30 rounded-xl overflow-hidden">
+            <ul className="mt-2 divide-y divide-[var(--color-gris-claro)]/20 border border-borde rounded-xl overflow-hidden">
               {objetivo.map((id) => {
                 const cliente = clientesPorId.get(id);
                 const contactado = c.contactados.includes(id);
@@ -433,7 +433,7 @@ function CampanaCard({
                   <li key={id} className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-white">
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-[var(--color-gris)] truncate">{cliente.nombre}</p>
-                      <p className="text-[11px] text-[var(--color-gris-medio)] flex items-center gap-1.5 flex-wrap">
+                      <p className="text-xs text-[var(--color-gris-medio)] flex items-center gap-1.5 flex-wrap">
                         {cliente.celular}
                         {multiSede && negocioCliente && (
                           <span className="inline-flex items-center gap-1">
@@ -454,7 +454,7 @@ function CampanaCard({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => onMarcarContactado(id)}
-                        className="shrink-0 flex items-center gap-1.5 text-[11px] font-semibold rounded-lg px-2.5 py-1.5 bg-[var(--color-verde)] text-white hover:opacity-90 transition-opacity"
+                        className="shrink-0 flex items-center gap-1.5 text-xs font-semibold rounded-lg px-2.5 py-1.5 bg-[var(--color-verde)] text-white hover:opacity-90 transition-opacity"
                       >
                         <MessageCircle size={12} />
                         Enviar
@@ -565,7 +565,7 @@ function CampanaForm({
               <button
                 type="button"
                 onClick={() => setTodasLasSucursales(true)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${todasLasSucursales ? "bg-[var(--color-terracota)] text-white" : "bg-white border border-[var(--color-gris-claro)]/50 text-[var(--color-gris-medio)]"}`}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${todasLasSucursales ? "bg-[var(--color-terracota)] text-white" : "bg-white border border-borde text-[var(--color-gris-medio)]"}`}
               >
                 Todas las sucursales
               </button>
@@ -577,7 +577,7 @@ function CampanaForm({
                   onClick={() => { setTodasLasSucursales(false); toggleSucursal(n.id); }}
                   title={!n.operando ? "Todavía no opera" : undefined}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-                    !todasLasSucursales && sucursalesElegidas.includes(n.id) ? "bg-[var(--color-terracota)] text-white" : "bg-white border border-[var(--color-gris-claro)]/50 text-[var(--color-gris-medio)]"
+                    !todasLasSucursales && sucursalesElegidas.includes(n.id) ? "bg-[var(--color-terracota)] text-white" : "bg-white border border-borde text-[var(--color-gris-medio)]"
                   }`}
                 >
                   {n.nombre}
@@ -593,14 +593,14 @@ function CampanaForm({
               {etiquetaSucursales(todasLasSucursales ? "todas" : sucursalesElegidas)}
             </p>
           )}
-          {errores.sucursales && <p className="text-[11px] text-[var(--color-rojo)] mt-1 font-medium">{errores.sucursales}</p>}
+          {errores.sucursales && <p className="text-xs text-[var(--color-rojo)] mt-1 font-medium">{errores.sucursales}</p>}
         </div>
         <div className="sm:col-span-2">
           <Campo label="Mensaje" requerido error={errores.mensaje}>
             <textarea value={mensaje} onChange={(e) => setMensaje(e.target.value)} rows={3} placeholder="Escribe el mensaje que se manda por WhatsApp… puedes usar {negocio} para el nombre del negocio" className="input" />
           </Campo>
           {mensaje.includes("{negocio}") && (
-            <p className="text-[11px] text-[var(--color-gris-medio)] mt-1.5">
+            <p className="text-xs text-[var(--color-gris-medio)] mt-1.5">
               Vista previa: <span className="italic">
                 {personalizarMensaje(mensaje, nombreCombinadoNegocios(todasLasSucursales ? "todas" : sucursalesElegidas))}
               </span>
@@ -629,7 +629,7 @@ function Campo({
         {label} {requerido && <span className="text-[var(--color-rojo)]">*</span>}
       </label>
       {children}
-      {error && <p className="text-[11px] text-[var(--color-rojo)] mt-1 font-medium">{error}</p>}
+      {error && <p className="text-xs text-[var(--color-rojo)] mt-1 font-medium">{error}</p>}
     </div>
   );
 }

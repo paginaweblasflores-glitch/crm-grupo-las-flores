@@ -10,6 +10,7 @@
 import jsPDF from "jspdf";
 import { marcaDocumento, imagenComoPNG, fechaDocumento, hexARgb } from "./documentos";
 import { Reporte, Fila, fechaCorta, textoPorcentaje } from "./reportes";
+import { COLOR_CANAL, COLOR_TIPO } from "./colores";
 
 const MARGEN = 16;
 const ALTO_PIE = 12;
@@ -17,7 +18,7 @@ const GRIS = { r: 58, g: 51, b: 46 };
 const GRIS_MEDIO = { r: 107, g: 98, b: 89 };
 const LINEA = { r: 228, g: 220, b: 208 };
 const CREMA = { r: 247, g: 239, b: 227 };
-const COLORES_CANAL: Record<string, string> = { crm: "#8C3A25", web: "#5C7C8C", sorteo: "#3E6B4F" };
+const COLORES_CANAL: Record<string, string> = COLOR_CANAL;
 
 export interface OpcionesPDF {
   generadoPor: string;
@@ -260,7 +261,7 @@ export async function descargarReportePDF(reporte: Reporte, opciones: OpcionesPD
       const hInd = (p.individuales / max) * altoGrafico;
       const hCorp = (p.corporativos / max) * altoGrafico;
       if (hInd > 0) { fill(color); doc.rect(cx - anchoBarra / 2, base - hInd, anchoBarra, hInd, "F"); }
-      if (hCorp > 0) { fill(hexARgb("#E08A3E")); doc.rect(cx - anchoBarra / 2, base - hInd - hCorp, anchoBarra, hCorp, "F"); }
+      if (hCorp > 0) { fill(hexARgb(COLOR_TIPO.corporativos)); doc.rect(cx - anchoBarra / 2, base - hInd - hCorp, anchoBarra, hCorp, "F"); }
       if (p.total > 0 && puntos.length <= 31) {
         fuente("bold", 6.2); texto(GRIS);
         doc.text(num(p.total), cx, base - hInd - hCorp - 1, { align: "center" });
@@ -275,7 +276,7 @@ export async function descargarReportePDF(reporte: Reporte, opciones: OpcionesPD
     fuente("normal", 7.5); texto(GRIS_MEDIO);
     fill(color); doc.rect(MARGEN, y - 2.3, 3, 3, "F");
     doc.text("Individuales", MARGEN + 4.5, y);
-    fill(hexARgb("#E08A3E")); doc.rect(MARGEN + 28, y - 2.3, 3, 3, "F");
+    fill(hexARgb(COLOR_TIPO.corporativos)); doc.rect(MARGEN + 28, y - 2.3, 3, 3, "F");
     doc.text("Corporativos", MARGEN + 32.5, y);
     y += 6;
   }

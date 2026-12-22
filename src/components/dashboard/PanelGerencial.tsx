@@ -192,7 +192,7 @@ export function PanelGerencial() {
               redundante. El subtítulo solo dice qué periodo se está viendo. */}
           <p className="text-xs text-[var(--color-gris-medio)] mt-0.5">{negocio.nombre} · {rangoDelPeriodo(periodo)}</p>
         </div>
-        <div className="flex bg-[var(--color-crema)] rounded-xl p-1 no-imprimir">
+        <div className="flex segmentado rounded-xl p-1 no-imprimir">
           {PERIODOS.map((p) => (
             <button
               key={p.value}
@@ -208,7 +208,7 @@ export function PanelGerencial() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <StatTile
+        <StatTile destacado
           label="Clientes nuevos"
           value={clientesPeriodo.individuales}
           icon={<UserPlus size={18} />}
@@ -220,12 +220,12 @@ export function PanelGerencial() {
           label="Clientes corporativos nuevos"
           value={clientesPeriodo.corporativos}
           icon={<Building2 size={18} />}
-          tono="azul"
+          tono="naranja"
           trend={cambioTexto(clientesPeriodo.corporativosCambio, periodo)}
           trendUp={(clientesPeriodo.corporativosCambio ?? 0) >= 0}
         />
-        <StatTile label="Clientes totales" value={clientesDelNegocio} icon={<Users size={18} />} tono="naranja" trend={negocio.nombre} />
-        <StatTile label="Clientes corporativos" value={corporativosDelNegocio} icon={<Building2 size={18} />} tono="azul" trend={`de ${clientesDelNegocio} clientes`} />
+        <StatTile label="Clientes totales" value={clientesDelNegocio} icon={<Users size={18} />} tono="azul" trend={negocio.nombre} />
+        <StatTile label="Clientes corporativos" value={corporativosDelNegocio} icon={<Building2 size={18} />} tono="naranja" trend={`de ${clientesDelNegocio} clientes`} />
       </div>
 
       {/* Un solo día no da para graficar una tendencia — mismo criterio que
@@ -338,7 +338,7 @@ export function PanelGerencial() {
         />
 
         {ultimosRegistros.length === 0 ? (
-          <p className="text-xs text-[var(--color-gris-medio)] py-8 text-center bg-[var(--color-crema)]/10 rounded-xl border border-dashed border-[var(--color-gris-claro)]/40 mt-4">
+          <p className="text-xs text-[var(--color-gris-medio)] py-8 text-center bg-[var(--color-crema)]/10 rounded-xl border border-dashed border-borde mt-4">
             No hay asesores asignados a esta sede todavía.
           </p>
         ) : (
@@ -359,12 +359,12 @@ export function PanelGerencial() {
                   className={`rounded-2xl border p-4 flex flex-col justify-between transition-all bg-white ${
                     esSedeActiva && !esTodas
                       ? "border-[var(--color-terracota)] ring-1 ring-[var(--color-terracota)]/20 shadow-sm"
-                      : "border-[var(--color-gris-claro)]/40 hover:border-[var(--color-terracota)]/40 hover:shadow-md"
+                      : "border-borde hover:border-[var(--color-terracota)]/40 hover:shadow-md"
                   }`}
                 >
                   <div>
                     {/* Cabecera del Vendedor */}
-                    <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[var(--color-gris-claro)]/30">
+                    <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-borde">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div className="w-9 h-9 rounded-xl bg-[var(--color-terracota)] text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-sm">
                           {v.iniciales}
@@ -373,7 +373,7 @@ export function PanelGerencial() {
                           <p className="font-bold text-sm text-[var(--color-gris)] truncate">
                             {v.nombre}
                           </p>
-                          <p className="text-[10px] text-[var(--color-gris-medio)] truncate flex items-center gap-1.5 mt-0.5">
+                          <p className="text-[11px] text-[var(--color-gris-medio)] truncate flex items-center gap-1.5 mt-0.5">
                             <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: negocioColor }} />
                             <span>{negocioNombre.replace("Restaurante ", "").replace("Hotel ", "")}</span>
                           </p>
@@ -400,7 +400,7 @@ export function PanelGerencial() {
                               {ultimoCliente.tipo}
                             </Badge>
                             {ultimoCliente.documento && (
-                              <span className="text-[11px] font-mono text-[var(--color-gris-medio)] font-semibold">
+                              <span className="text-xs font-mono text-[var(--color-gris-medio)] font-semibold">
                                 {ultimoCliente.documento}
                               </span>
                             )}
@@ -416,7 +416,7 @@ export function PanelGerencial() {
                             <User size={12} className="shrink-0" />
                             <span className="truncate">Canal: {origenLabel(ultimoCliente.origen)}</span>
                           </div>
-                          <div className="flex items-center gap-1.5 truncate text-[11px] text-[var(--color-gris-medio)]">
+                          <div className="flex items-center gap-1.5 truncate text-xs text-[var(--color-gris-medio)]">
                             <MapPin size={11} className="shrink-0" />
                             <span className="truncate">{procedenciaDe(ultimoCliente)}</span>
                           </div>
@@ -430,7 +430,7 @@ export function PanelGerencial() {
                   </div>
 
                   {ultimoCliente && (
-                    <div className="mt-3 pt-3 border-t border-[var(--color-gris-claro)]/30 space-y-2">
+                    <div className="mt-3 pt-3 border-t border-borde space-y-2">
                       <a
                         href={`https://wa.me/51${ultimoCliente.celular.replace(/\D/g, "")}?text=${encodeURIComponent(
                           `Hola ${ultimoCliente.nombre}, te saluda ${v.nombre} de ${negocioNombre}.`

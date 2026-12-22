@@ -41,9 +41,9 @@ interface SelectProps<T extends string | number> {
 }
 
 const ESTILO_DISPARADOR: Record<Tamano, string> = {
-  sm: "rounded-lg border border-[var(--color-gris-claro)]/60 pl-2.5 pr-2 py-1 text-xs font-semibold gap-1.5",
-  md: "w-full rounded-lg border border-[rgb(184_175_166/0.5)] px-3 py-2 text-sm gap-2",
-  lg: "w-full rounded-xl border border-[var(--color-gris-claro)] px-3.5 py-3 text-sm font-medium gap-2 shadow-sm",
+  sm: "rounded-lg border border-[var(--color-borde-campo)] pl-2.5 pr-2 py-1 text-xs font-semibold gap-1.5",
+  md: "w-full min-h-10 rounded-[0.625rem] border border-[var(--color-borde-campo)] px-3 py-2 text-sm gap-2",
+  lg: "w-full rounded-xl border border-[var(--color-borde-campo)] px-3.5 py-3 text-sm font-medium gap-2 shadow-sm",
 };
 
 const ALTO_MAXIMO_LISTA = 264; // px — coincide con max-h-[264px]
@@ -207,7 +207,7 @@ export function Select<T extends string | number>({
           role="listbox"
           aria-label={ariaLabel}
           style={{ position: "fixed", left: posicion.left, minWidth: posicion.width, top: posicion.top, bottom: posicion.bottom }}
-          className="z-[100] max-h-[264px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-xl border border-[var(--color-gris-claro)]/40 bg-white p-1.5 shadow-xl animate-fade-in"
+          className="z-[100] max-h-[264px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-xl border border-borde bg-white p-1.5 shadow-xl animate-fade-in"
         >
           {opciones.length === 0 && (
             <li role="option" aria-disabled aria-selected={false} className={clsx("px-3 py-2 text-[var(--color-gris-medio)]", tamano === "sm" ? "text-xs" : "text-sm")}>

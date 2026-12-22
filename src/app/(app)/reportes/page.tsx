@@ -17,15 +17,15 @@ import {
   construirReporte, rangoReporte, periodoPorDefecto, fechaCorta, MESES, porcentaje, textoPorcentaje,
   type PeriodoElegido, type ModoPeriodo, type Fila,
 } from "@/lib/reportes";
-import { descargarReportePDF } from "@/lib/reporte-pdf";
 import { BASE_DATE } from "@/lib/mock/seed";
+import { COLOR_CANAL, COLOR_TIPO } from "@/lib/colores";
 
 // Módulo Reportes — Gerencia (cualquier negocio o los 3 juntos, con
 // comparativo por negocio y por asesor) y Ventas (solo su negocio, con lo
 // que registró cada quien). Cada bloque responde una pregunta; los números
 // salen de lib/reportes.ts, el mismo cálculo que usa el PDF.
 
-const COLORES_CANAL: Record<string, string> = { crm: "#8C3A25", web: "#5C7C8C", sorteo: "#3E6B4F" };
+const COLORES_CANAL: Record<string, string> = COLOR_CANAL;
 const num = (n: number) => n.toLocaleString("es-PE");
 const pct = (n: number) => `${n.toLocaleString("es-PE", { maximumFractionDigits: 1 })} %`;
 
@@ -80,6 +80,7 @@ export default function ReportesPage() {
     setGenerando(true);
     setErrorPDF(null);
     try {
+      const { descargarReportePDF } = await import("@/lib/reporte-pdf");
       await descargarReportePDF(reporte, {
         generadoPor: usuario!.nombreReal ?? usuario!.nombre,
         incluirAsesores: esGerencia,
@@ -148,7 +149,7 @@ export default function ReportesPage() {
         <section aria-label="¿Cuántos clientes nuevos captamos?">
           <h2 className="text-sm font-semibold text-[var(--color-gris)] mb-3">¿Cuántos clientes nuevos captamos?</h2>
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
-            <StatTile
+            <StatTile destacado
               label="Clientes nuevos"
               value={num(r.nuevos.total)}
               icon={<UserPlus size={18} />}
@@ -157,17 +158,17 @@ export default function ReportesPage() {
               trendUp={r.nuevos.variacion === null || r.nuevos.variacion === 0 ? undefined : r.nuevos.variacion > 0}
             />
             <StatTile label="Individuales nuevos" value={num(r.nuevos.individuales)} icon={<Users size={18} />} tono="naranja" />
-            <StatTile label="Corporativos nuevos" value={num(r.nuevos.corporativos)} icon={<Building2 size={18} />} tono="azul" />
+            <StatTile label="Corporativos nuevos" value={num(r.nuevos.corporativos)} icon={<Building2 size={18} />} tono="naranja" />
             <StatTile
               label={`Base total al ${fechaCorta(r.rango.hasta)}`}
               value={num(r.baseAlCierre.total)}
               icon={<Database size={18} />}
-              tono="verde"
+              tono="azul"
               trend={`${num(r.baseAlCierre.individuales)} individuales · ${num(r.baseAlCierre.corporativos)} corporativos`}
             />
           </div>
           {r.registradosPorUsuario && (
-            <div className="mt-4 rounded-2xl border border-[var(--color-gris-claro)]/40 bg-white p-4 flex items-center gap-3 shadow-sm">
+            <div className="mt-4 rounded-2xl border border-borde bg-white p-4 flex items-center gap-3 shadow-sm">
               <div className="rounded-xl p-2.5 bg-[var(--color-verde-claro)] text-[var(--color-verde)]"><UserCheck size={18} /></div>
               <p className="text-sm text-[var(--color-gris)]">
                 Registrados por ti en este periodo: <span className="font-bold">{num(r.registradosPorUsuario.total)}</span>
@@ -207,7 +208,7 @@ export default function ReportesPage() {
             <CardHeader title="¿De dónde vienen los clientes nuevos?" subtitle="Por qué canal llegó cada cliente — los corporativos siempre se registran en el CRM" />
             <Barras filas={r.canales} total={r.nuevos.total} colorDe={(f) => COLORES_CANAL[(f as Fila & { canal: string }).canal]} />
             {r.sorteos.length > 0 && (
-              <div className="mt-5 pt-4 border-t border-[var(--color-gris-claro)]/30">
+              <div className="mt-5 pt-4 border-t border-borde">
                 <p className="text-xs font-semibold text-[var(--color-gris)] mb-2">Detalle por sorteo</p>
                 <Barras filas={r.sorteos} total={r.canales.find((c) => c.canal === "sorteo")?.cantidad ?? 0} colorDe={() => COLORES_CANAL.sorteo} etiquetaTotal="de los clientes de sorteos" />
               </div>
@@ -232,8 +233,8 @@ export default function ReportesPage() {
               data={r.serie.map((p) => ({ etiqueta: p.etiqueta, individuales: p.individuales, corporativos: p.corporativos }))}
               xKey="etiqueta"
               series={[
-                { key: "individuales", nombre: "Individuales", color: "#8C3A25" },
-                { key: "corporativos", nombre: "Corporativos", color: "#E08A3E" },
+                { key: "individuales", nombre: "Individuales", color: COLOR_TIPO.individuales },
+                { key: "corporativos", nombre: "Corporativos", color: COLOR_TIPO.corporativos },
               ]}
               todasLasEtiquetas={r.serie.length <= 31}
             />
@@ -302,7 +303,7 @@ function SelectorPeriodo({
   return (
     <Card>
       <div className="flex items-center gap-4 flex-wrap">
-        <div className="flex items-center gap-1 bg-[var(--color-crema)] rounded-xl p-1">
+        <div className="flex items-center gap-1 segmentado rounded-xl p-1">
           {modos.map((m) => (
             <button
               key={m.valor}

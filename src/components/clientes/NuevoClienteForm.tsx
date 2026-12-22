@@ -52,7 +52,7 @@ export function NuevoClienteForm({
       </div>
 
       {!editando && (
-        <div className="flex bg-[var(--color-crema)] rounded-xl p-1 mb-5 w-fit">
+        <div className="flex segmentado rounded-xl p-1 mb-5 w-fit">
           <button
             type="button"
             onClick={() => setTipo("individual")}
@@ -246,7 +246,7 @@ function FormIndividual({
       <Campo label="Fecha de nacimiento (opcional)" error={errores.fechaNacimiento}>
         <input type="date" value={fechaNacimiento} onChange={(e) => setFechaNacimiento(e.target.value)} className="input" />
         {!fechaNacimiento && !errores.fechaNacimiento && (
-          <p className="text-[11px] text-[var(--color-gris-medio)] mt-1">Sin fecha no recibe el saludo de cumpleaños — se puede completar después.</p>
+          <p className="text-xs text-[var(--color-gris-medio)] mt-1">Sin fecha no recibe el saludo de cumpleaños — se puede completar después.</p>
         )}
       </Campo>
 
@@ -398,7 +398,7 @@ function Campo({
         {label} {requerido && <span className="text-[var(--color-rojo)]">*</span>}
       </label>
       {children}
-      {error && <p className="text-[11px] text-[var(--color-rojo)] mt-1 font-medium">{error}</p>}
+      {error && <p className="text-xs text-[var(--color-rojo)] mt-1 font-medium">{error}</p>}
     </div>
   );
 }

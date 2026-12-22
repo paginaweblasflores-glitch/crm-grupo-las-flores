@@ -24,7 +24,7 @@ export function PanelAdministracion() {
           <h2 className="text-sm font-semibold text-[var(--color-gris)]">Supervisión del Equipo Comercial</h2>
           <p className="text-xs text-[var(--color-gris-medio)] mt-0.5">Los 3 negocios del grupo · {rangoDelPeriodo(periodo)}</p>
         </div>
-        <div className="flex bg-[var(--color-crema)] rounded-xl p-1 no-imprimir">
+        <div className="flex segmentado rounded-xl p-1 no-imprimir">
           {PERIODOS.map((p) => (
             <button
               key={p.value}

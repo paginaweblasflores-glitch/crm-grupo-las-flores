@@ -30,6 +30,10 @@ const AppContext = createContext<AppContextValue | null>(null);
 // src/app/api/auth) — el JavaScript del navegador no puede leerla ni
 // tocarla, solo el propio navegador la manda de vuelta en cada pedido.
 const STORAGE_NEGOCIO = "crm-negocio-activo";
+// Solo una marca ("en este equipo había una sesión abierta"), sin datos de
+// nadie: permite empezar a cargar en paralelo con la verificación de la
+// cookie al recargar. Quién es lo sigue decidiendo únicamente el servidor.
+const STORAGE_HUBO_SESION = "crm-hubo-sesion";
 
 export function AppProvider({ children }: { children: ReactNode }) {
   // Las 3 sedes (nombre, color, si opera) son config del sistema, casi fija
@@ -37,7 +41,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // clientes, campañas, festividades, seguimiento, usuarios). Se quedan acá.
   const negocios: Negocio[] = NEGOCIOS;
   const {
-    usuarios, listo: listoDatos,
+    usuarios, usuariosListos, activarDatos,
     crearUsuario: dbCrear, actualizarUsuario: dbActualizar, eliminarUsuario: dbEliminar,
   } = useData();
   const [usuarioId, setUsuarioId] = useState<string | null>(null);
@@ -50,17 +54,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const negocioGuardado = window.localStorage.getItem(STORAGE_NEGOCIO) as NegocioId | null;
     if (negocioGuardado) setNegocioId(negocioGuardado);
+    if (window.localStorage.getItem(STORAGE_HUBO_SESION)) activarDatos(true);
     // La única fuente de verdad de "quién es" es la cookie de sesión, que
     // solo el servidor puede leer/verificar (ver src/app/api/auth/sesion) —
     // acá simplemente se le pregunta si hay una sesión válida.
     fetch("/api/auth/sesion")
       .then((res) => (res.ok ? res.json() : null))
       .then((encontrado: Usuario | null) => {
-        if (encontrado) setUsuarioId(encontrado.id);
+        if (encontrado) {
+          setUsuarioId(encontrado.id);
+          window.localStorage.setItem(STORAGE_HUBO_SESION, "1");
+        } else {
+          window.localStorage.removeItem(STORAGE_HUBO_SESION);
+        }
+        activarDatos(Boolean(encontrado));
         setListoSesion(true);
       })
       .catch(() => setListoSesion(true));
-  }, []);
+  }, [activarDatos]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   async function iniciarSesion(loginUsuario: string, contrasena: string): Promise<boolean> {
@@ -72,6 +83,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!res.ok) return false;
     const encontrado: Usuario = await res.json();
     setUsuarioId(encontrado.id);
+    window.localStorage.setItem(STORAGE_HUBO_SESION, "1");
+    activarDatos(true);
     const alcance = negociosPermitidos(encontrado.rolTipo, encontrado.negocioId);
     const negocioInicial = alcance === "todos" ? encontrado.negocioId : alcance[0];
     setNegocioId(negocioInicial);
@@ -96,6 +109,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const cerrarSesion = () => {
     setUsuarioId(null);
+    window.localStorage.removeItem(STORAGE_HUBO_SESION);
+    activarDatos(false);
     void fetch("/api/auth/logout", { method: "POST" });
   };
 
@@ -122,7 +137,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     negocios,
     negociosDisponibles,
     usuarios,
-    listo: listoSesion && listoDatos,
+    listo: listoSesion && usuariosListos,
     iniciarSesion,
     cerrarSesion,
     cambiarNegocio,

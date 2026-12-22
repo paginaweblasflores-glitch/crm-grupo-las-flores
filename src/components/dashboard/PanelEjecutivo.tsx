@@ -118,7 +118,7 @@ export function PanelEjecutivo() {
           <h2 className="text-sm font-semibold text-[var(--color-gris)]">Crecimiento</h2>
           <p className="text-xs text-[var(--color-gris-medio)] mt-0.5">Captación de clientes nuevos en los 3 negocios del grupo · {vistaDescripcion}</p>
         </div>
-        <div className="flex bg-[var(--color-crema)] rounded-xl p-1 no-imprimir">
+        <div className="flex segmentado rounded-xl p-1 no-imprimir">
           {PERIODOS_DIRECCION.map((p) => (
             <button
               key={p.value}
@@ -133,11 +133,11 @@ export function PanelEjecutivo() {
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatTile
+        <StatTile destacado
           label="Clientes totales"
           value={resumen.clientesTotales}
           icon={<Users size={18} />}
-          tono="terracota"
+          tono="azul"
           trend={`de los ${resumen.negociosActivos} negocios del grupo`}
         />
         <StatTile

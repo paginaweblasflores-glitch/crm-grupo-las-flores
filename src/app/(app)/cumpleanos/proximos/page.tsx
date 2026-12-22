@@ -100,7 +100,7 @@ function ProximosContenido({
             <>
               <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
                 {pendientesPagina.map(({ cliente, diffDias }) => (
-                  <div key={cliente.id} className="rounded-xl border border-[var(--color-gris-claro)]/40 p-4">
+                  <div key={cliente.id} className="rounded-xl border border-borde p-4">
                     <div className="flex items-start justify-between mb-2">
                       <p className="font-medium text-sm text-[var(--color-gris)]">{cliente.nombres} {cliente.apellidos}</p>
                       <Badge tono={diffDias === 0 ? "terracota" : "gris"}>{diffDias === 0 ? "Hoy" : `En ${diffDias} días`}</Badge>

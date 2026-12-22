@@ -33,8 +33,8 @@ function ItemMenu({ item, rolTipo, pathname }: { item: NavItem; rolTipo: RolTipo
       className={clsx(
         "flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors min-w-0",
         activo
-          ? "bg-[var(--color-terracota)] text-white"
-          : "text-white/70 hover:bg-[var(--color-sidebar-hover)] hover:text-white"
+          ? "bg-[var(--color-terracota)] text-white shadow-md ring-1 ring-inset ring-white/15"
+          : "text-white/75 hover:bg-[var(--color-sidebar-hover)] hover:text-white"
       )}
     >
       <Icon size={17} strokeWidth={2} className="shrink-0" />
@@ -82,8 +82,8 @@ function GrupoMenu({ grupo, items, rolTipo, pathname }: { grupo: GrupoNav; items
                   className={clsx(
                     "relative block px-3 py-1.5 rounded-lg text-[13px] transition-colors truncate",
                     activo
-                      ? "bg-[var(--color-terracota)] text-white font-semibold"
-                      : "text-white/60 hover:text-white hover:bg-[var(--color-sidebar-hover)]"
+                      ? "bg-[var(--color-terracota)] text-white font-semibold shadow-md ring-1 ring-inset ring-white/15"
+                      : "text-white/70 hover:text-white hover:bg-[var(--color-sidebar-hover)]"
                   )}
                 >
                   {etiqueta(item, rolTipo)}
@@ -130,12 +130,12 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="no-imprimir w-56 shrink-0 bg-[var(--color-sidebar)] text-white flex flex-col h-screen sticky top-0">
+    <aside className="no-imprimir w-56 shrink-0 bg-[var(--color-sidebar)] text-white flex flex-col h-screen sticky top-0 shadow-[4px_0_18px_-8px_rgb(45_26_14/0.45)] z-10">
       <div className="flex items-center gap-3 px-5 pt-5 pb-4">
         <Image src="/logo.png" alt="Grupo Las Flores" width={36} height={36} className="w-9 h-9 shrink-0 rounded-full object-cover" priority />
         <div className="min-w-0">
           <p className="font-semibold text-sm leading-tight">CRM Consorcio Las Flores</p>
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-white/45 mt-0.5">Prototipo interno</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-white/45 mt-0.5">Prototipo interno</p>
         </div>
       </div>
 
@@ -214,7 +214,7 @@ function SelectorNegocio() {
         )}
       >
         <span className="flex-1 min-w-0">
-          <span className="block text-[10px] font-bold uppercase tracking-wider text-white/45">Negocio</span>
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-white/45">Negocio</span>
           <span className="flex items-start gap-2 mt-1">
             {esConsolidado ? (
               <Building2 size={14} className="mt-0.5 shrink-0 text-[var(--color-naranja-claro)]" />
@@ -234,7 +234,7 @@ function SelectorNegocio() {
       {abierto && puedeElegir && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 mt-1.5 bg-white rounded-xl border border-[var(--color-gris-claro)]/40 shadow-xl py-1.5 z-30 animate-fade-in"
+          className="absolute left-0 right-0 mt-1.5 bg-white rounded-xl border border-borde shadow-xl py-1.5 z-30 animate-fade-in"
         >
           {negociosDisponibles.map((n) => (
             <div key={n.id}>
@@ -261,7 +261,7 @@ function SelectorNegocio() {
                 <span className="flex-1 leading-snug">{n.nombre}</span>
                 {n.id === negocio.id && <Check size={15} className="shrink-0 text-[var(--color-terracota)]" />}
               </button>
-              {n.id === "todas" && <div className="my-1 border-b border-[var(--color-gris-claro)]/40" />}
+              {n.id === "todas" && <div className="my-1 border-b border-borde" />}
             </div>
           ))}
         </div>
@@ -286,7 +286,7 @@ function PerfilUsuario() {
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold leading-tight truncate" title={nombreMostrado}>{nombreMostrado}</p>
-          <p className="text-[11px] text-white/50 truncate">{usuario.rolLabel}</p>
+          <p className="text-xs text-white/50 truncate">{usuario.rolLabel}</p>
         </div>
         <button
           type="button"
