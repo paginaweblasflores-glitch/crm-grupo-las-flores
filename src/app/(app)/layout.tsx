@@ -6,7 +6,7 @@ import { RefreshCw, WifiOff } from "lucide-react";
 import { useApp } from "@/lib/app-context";
 import { useData } from "@/lib/data-context";
 import { Sidebar } from "@/components/layout/Sidebar";
-import { PantallaCarga } from "@/components/layout/PantallaCarga";
+import { BarraCarga } from "@/components/ui/BarraCarga";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { usuario, listo } = useApp();
@@ -17,15 +17,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     if (listo && !usuario) router.replace("/login");
   }, [listo, usuario, router]);
 
-  // Una sola pantalla de carga hasta tener todo: así ninguna página muestra
-  // cifras a medias ni huecos.
-  if (!listo || !usuario || (!datosListos && !error)) return <PantallaCarga avance={avance} />;
+  // Al recargar la página: el menú y la barra de arriba; el contenido aparece
+  // de una vez cuando está completo (sin cifras a medias).
+  if (!listo || !usuario) {
+    return (
+      <div className="min-h-screen bg-[var(--background)]">
+        <BarraCarga avance={avance} />
+      </div>
+    );
+  }
   return (
     <div className="flex min-h-screen bg-[var(--background)]">
       <Sidebar />
       <div className="flex-1 min-w-0 flex flex-col">
         {datosListos ? (
           children
+        ) : !error ? (
+          <BarraCarga avance={avance} />
         ) : (
           <div className="p-8">
             <div role="alert" className="max-w-md mx-auto mt-16 rounded-2xl border border-borde bg-white p-6 text-center shadow-sm">

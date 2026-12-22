@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/app-context";
 import { useData } from "@/lib/data-context";
-import { PantallaCarga } from "@/components/layout/PantallaCarga";
+import { BarraCarga } from "@/components/ui/BarraCarga";
 
 export default function RootPage() {
   const { usuario, listo } = useApp();
@@ -16,5 +16,9 @@ export default function RootPage() {
     router.replace(usuario ? "/dashboard" : "/login");
   }, [listo, usuario, router]);
 
-  return <PantallaCarga avance={avance} />;
+  return (
+    <div className="min-h-screen bg-[var(--background)]">
+      <BarraCarga avance={avance} />
+    </div>
+  );
 }

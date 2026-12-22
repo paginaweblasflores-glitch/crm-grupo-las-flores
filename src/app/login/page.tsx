@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/app-context";
 import { useData } from "@/lib/data-context";
+import { BarraCarga } from "@/components/ui/BarraCarga";
 import { Eye, EyeOff, ArrowRight } from "lucide-react";
 import { Select } from "@/components/ui/Select";
 
@@ -20,7 +21,7 @@ export default function LoginPage() {
   const { iniciarSesion, usuarios } = useApp();
   // Solo se piden las cuentas (no los clientes): el desplegable queda listo en
   // un momento; mientras tanto se ve "Cargando usuarios…", no una lista vacía.
-  const { usuariosListos: datosListos, error: errorDatos } = useData();
+  const { usuariosListos: datosListos, listo: todoListo, avance, error: errorDatos } = useData();
   const router = useRouter();
   const usuariosOrdenados = [...usuarios].sort((a, b) => {
     const rol = (ORDEN_ROL[a.rolTipo] ?? 99) - (ORDEN_ROL[b.rolTipo] ?? 99);
@@ -34,13 +35,22 @@ export default function LoginPage() {
   const [verificando, setVerificando] = useState(false);
   const passwordInputRef = useRef<HTMLInputElement>(null);
 
+  // Ya con sesión: entrar recién cuando todo cargó (el Panel aparece completo).
+  // Si la carga falla, se entra igual: el Panel muestra el aviso y "Reintentar".
+  const [entrando, setEntrando] = useState(false);
+  useEffect(() => {
+    if (entrando && (todoListo || errorDatos)) router.push("/dashboard");
+  }, [entrando, todoListo, errorDatos, router]);
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (verificando) return;
     setVerificando(true);
+    // Si es correcto NO se cambia de pantalla todavía: se queda en el ingreso,
+    // con la barra arriba, hasta que los datos estén completos (ver abajo).
     const ok = await iniciarSesion(usuario, contrasena);
     if (ok) {
-      router.push("/dashboard");
+      setEntrando(true);
     } else {
       setError(true);
       setVerificando(false);
@@ -79,6 +89,7 @@ export default function LoginPage() {
           </p>
         </div>
 
+        {entrando && <BarraCarga avance={avance} />}
         <form onSubmit={onSubmit} className="space-y-4">
           {/* Lista Desplegable de Usuarios */}
           <div>
@@ -139,7 +150,7 @@ export default function LoginPage() {
             disabled={verificando}
             className="w-full bg-[var(--color-terracota)] text-white text-sm font-bold rounded-xl py-3 hover:bg-[var(--color-terracota-oscuro)] transition-colors shadow-md hover:shadow-lg flex items-center justify-center gap-2 mt-2 cursor-pointer disabled:opacity-70 disabled:cursor-wait"
           >
-            <span>{verificando ? "Verificando…" : "Ingresar al Sistema"}</span>
+            <span>{entrando ? "Ingresando…" : verificando ? "Verificando…" : "Ingresar al Sistema"}</span>
             {!verificando && <ArrowRight size={16} />}
           </button>
         </form>
