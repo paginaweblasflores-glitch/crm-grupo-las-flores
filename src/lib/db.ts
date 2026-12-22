@@ -266,10 +266,26 @@ async function traerBloque(tabla: string, orden: Orden, desde: number, conTotal 
   return { filas: (data ?? []) as Record<string, unknown>[], total: count ?? 0 };
 }
 
-async function traerTodasLasFilas(tabla: string, orden: Orden): Promise<Record<string, unknown>[]> {
-  const previstos = Math.min(BLOQUES_A_LA_VEZ, Math.max(1, Math.ceil(filasLaUltimaVez(tabla) / TAMANO_PAGINA)));
+// `alAvanzar` recibe qué parte de los bloques ya llegó (0 a 1), para la barra
+// de carga. Sin saber aún cuántos son (primera vez), no informa nada.
+async function traerTodasLasFilas(
+  tabla: string,
+  orden: Orden,
+  alAvanzar?: (parte: number) => void
+): Promise<Record<string, unknown>[]> {
+  const recordadas = filasLaUltimaVez(tabla);
+  const previstos = Math.min(BLOQUES_A_LA_VEZ, Math.max(1, Math.ceil(recordadas / TAMANO_PAGINA)));
+  let esperados = recordadas ? previstos : 0;
+  let llegados = 0;
+  const pedir = async (desde: number, conTotal = false) => {
+    const bloque = await traerBloque(tabla, orden, desde, conTotal);
+    llegados += 1;
+    if (conTotal) esperados = Math.max(previstos, Math.ceil(bloque.total / TAMANO_PAGINA), 1);
+    if (esperados) alAvanzar?.(Math.min(1, llegados / esperados));
+    return bloque;
+  };
   const primeros = await Promise.all(
-    Array.from({ length: previstos }, (_, i) => traerBloque(tabla, orden, i * TAMANO_PAGINA, i === 0))
+    Array.from({ length: previstos }, (_, i) => pedir(i * TAMANO_PAGINA, i === 0))
   );
   const total = primeros[0].total;
   recordarFilas(tabla, total);
@@ -279,7 +295,7 @@ async function traerTodasLasFilas(tabla: string, orden: Orden): Promise<Record<s
   const inicios: number[] = [];
   for (let d = bloques.length * TAMANO_PAGINA; d < total; d += TAMANO_PAGINA) inicios.push(d);
   for (let i = 0; i < inicios.length; i += BLOQUES_A_LA_VEZ) {
-    const tanda = await Promise.all(inicios.slice(i, i + BLOQUES_A_LA_VEZ).map((d) => traerBloque(tabla, orden, d)));
+    const tanda = await Promise.all(inicios.slice(i, i + BLOQUES_A_LA_VEZ).map((d) => pedir(d)));
     bloques.push(...tanda.map((t) => t.filas));
   }
   // Si mientras se cargaba entraron filas nuevas, puede quedar un bloque más.
@@ -304,29 +320,40 @@ export async function cargarUsuarios(): Promise<Usuario[]> {
   return (await traerTodasLasFilas("usuarios", RECIENTES_PRIMERO)).map(mapUsuario);
 }
 
-export async function cargarTodo(): Promise<DatosApp> {
+// `alAvanzar` (0 a 1) alimenta la barra de carga: los clientes son casi todo
+// el peso (85 %), el resto de tablas son livianas y se reparten el 15 %.
+export async function cargarTodo(alAvanzar?: (avance: number) => void): Promise<DatosApp> {
+  let ligeras = 0;
+  let clientes = 0;
+  const informar = () => alAvanzar?.(0.15 * (ligeras / 10) + 0.85 * clientes);
+  const ligera = async (tabla: string, orden: Orden) => {
+    const filas = await traerTodasLasFilas(tabla, orden);
+    ligeras += 1;
+    informar();
+    return filas;
+  };
   const [
     negocios, usuarios, individuales, corporativos, campanas,
     festividades, seguimientos, configsSaludo, aprobaciones, mensajes, filtrosRegion,
   ] = await Promise.all([
-    traerTodasLasFilas("negocios", POR_ID),
+    ligera("negocios", POR_ID),
     // El más reciente primero — el resto de la app (Clientes, Panel
     // Gerencial, ranking de asesores, etc.) confía en el orden que ya trae
     // este arreglo, no vuelve a ordenar por su cuenta. Sin esto, un cliente
     // recién registrado aparecía al final de la lista en vez de arriba,
     // porque Postgres no garantiza ningún orden si no se pide uno explícito.
-    traerTodasLasFilas("usuarios", RECIENTES_PRIMERO),
-    traerTodasLasFilas("clientes_individuales", RECIENTES_PRIMERO),
-    traerTodasLasFilas("clientes_corporativos", RECIENTES_PRIMERO),
-    traerTodasLasFilas("campanas", RECIENTES_PRIMERO),
-    traerTodasLasFilas("festividades", POR_ID),
-    traerTodasLasFilas("seguimiento_cumpleanos", RECIENTES_PRIMERO),
-    traerTodasLasFilas("config_saludo_cumpleanos", [{ columna: "negocio_id" }]),
-    traerTodasLasFilas("aprobacion_cumpleanos_mes", [{ columna: "negocio_id" }, { columna: "anio" }, { columna: "mes" }]),
+    ligera("usuarios", RECIENTES_PRIMERO),
+    traerTodasLasFilas("clientes_individuales", RECIENTES_PRIMERO, (parte) => { clientes = parte; informar(); }),
+    ligera("clientes_corporativos", RECIENTES_PRIMERO),
+    ligera("campanas", RECIENTES_PRIMERO),
+    ligera("festividades", POR_ID),
+    ligera("seguimiento_cumpleanos", RECIENTES_PRIMERO),
+    ligera("config_saludo_cumpleanos", [{ columna: "negocio_id" }]),
+    ligera("aprobacion_cumpleanos_mes", [{ columna: "negocio_id" }, { columna: "anio" }, { columna: "mes" }]),
     // Orden ascendente (más viejo primero) — así una conversación se lee de
     // corrido de arriba hacia abajo, igual que en WhatsApp/Telegram.
-    traerTodasLasFilas("mensajes", [{ columna: "creado_en" }, { columna: "id" }]),
-    traerTodasLasFilas("filtro_region_cumpleanos", [{ columna: "negocio_id" }]),
+    ligera("mensajes", [{ columna: "creado_en" }, { columna: "id" }]),
+    ligera("filtro_region_cumpleanos", [{ columna: "negocio_id" }]),
   ]);
 
   return {

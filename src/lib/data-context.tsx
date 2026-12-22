@@ -146,6 +146,7 @@ interface DataContextValue extends DatosApp {
   // cuentas (basta para el ingreso y para armar el menú).
   listo: boolean;
   usuariosListos: boolean;
+  avance: number; // 0 a 1, cuánto de la carga ya llegó (barra de carga)
   // Lo llama AppProvider: true con sesión iniciada (carga los datos), false
   // al cerrar sesión (los borra de la memoria del navegador).
   activarDatos: (activo: boolean) => void;
@@ -197,6 +198,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [listo, setListo] = useState(false);
   const [usuariosListos, setUsuariosListos] = useState(false);
   const [activo, setActivo] = useState(false);
+  const [avance, setAvance] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [intento, setIntento] = useState(0);
 
@@ -223,7 +225,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
     let cancelado = false;
     setListo(false);
     setError(null);
-    cargarTodo()
+    setAvance(0);
+    // La barra solo avanza, nunca retrocede.
+    cargarTodo((a) => { if (!cancelado) setAvance((previo) => Math.max(previo, a)); })
       .then((d) => { if (!cancelado) { setDatos(d); setUsuariosListos(true); setListo(true); } })
       .catch((e: Error) => { if (!cancelado) setError(e.message); });
     return () => { cancelado = true; };
@@ -360,6 +364,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     error,
     recargar,
     usuariosListos,
+    avance,
     activarDatos,
     crearUsuario, actualizarUsuario, eliminarUsuario,
     crearClienteIndividual, actualizarClienteIndividual, eliminarClienteIndividual,
